@@ -131,11 +131,47 @@ export const ROUTINE = {
   image: `${IMG}/routine-bg.webp`,
 };
 
-export const TRAINING = {
+/**
+ * "Train with purpose": the design draws Hybrid Training open and the other
+ * three dimmed. Each one opens like a tab; the copy, photo and link of the
+ * other three are ours (the design only has Hybrid Training's).
+ */
+export interface TrainingFormat {
+  title: string;
+  text: string;
+  image: string;
+  /** A page to open, or the trial panel. */
+  link: { label: string; href: string } | { label: string; panel: "trial" };
+}
+
+export const TRAINING: { kicker: string; items: TrainingFormat[] } = {
   kicker: "Train With Purpose.",
-  image: `${IMG}/training-hybrid.webp`,
-  active: { title: "Hybrid Training", text: "Build strength, endurance and overall fitness through structured, coach-led training." },
-  others: ["Personal Training", "Performance Classes", "All Fitness Levels"],
+  items: [
+    {
+      title: "Hybrid Training",
+      text: "Build strength, endurance and overall fitness through structured, coach-led training.",
+      image: `${IMG}/training-hybrid.webp`,
+      link: { label: "Explore Training", href: "/training" },
+    },
+    {
+      title: "Personal Training",
+      text: "One-to-one sessions with a coach who plans around your goals, your schedule and your progress.",
+      image: `${IMG}/approach-performance.webp`,
+      link: { label: "Meet the coaches", href: "/training/coaches" },
+    },
+    {
+      title: "Performance Classes",
+      text: "Coach-led group classes built on an 8-week block, with a baseline test at the start and a race simulation at the end.",
+      image: "/site/about/story-hero.webp",
+      link: { label: "See the timetable", href: "/training/timetable" },
+    },
+    {
+      title: "All Fitness Levels",
+      text: "New to training or getting ready to race, every class scales to where you are. A coach sets your baseline on a free trial.",
+      image: `${IMG}/intro-gym.webp`,
+      link: { label: "Book a free trial", panel: "trial" },
+    },
+  ],
 };
 
 export const FACILITIES = {

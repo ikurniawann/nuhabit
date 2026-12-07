@@ -63,8 +63,15 @@ describe("HomePage", () => {
     expect(html).toContain(`href="${googleMapsUrl(LOCATION.mapQuery).replace(/&/g, "&amp;")}"`);
     expect(html).toContain('href="https://instagram.com/nuhabit"');
     expect(html).toContain("Be part of the movement");
-    expect(html).toContain("Personal Training");
-    expect(html).not.toContain("role=\"tab\"");
+  });
+
+  it("shows the training formats as tabs with Hybrid Training open", () => {
+    expect(html.match(/role="tab"/g)).toHaveLength(4);
+    expect(html).toMatch(/aria-selected="true"[^>]*>Hybrid Training</);
+    for (const title of ["Personal Training", "Performance Classes", "All Fitness Levels"]) {
+      expect(html).toMatch(new RegExp(`aria-selected="false"[^>]*>${title}<`));
+    }
+    expect(html).toContain("Explore Training");
   });
 });
 
