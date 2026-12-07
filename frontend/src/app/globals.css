@@ -110,6 +110,12 @@
   --color-nh-ok: #356a0e;
   --color-nh-warn: #7a5f0f;
   --color-nh-danger: #b92b30;
+  /* Landing page (Website Design 2026): dark canvas, orange call to action. */
+  --color-nh-orange: #e08605;
+  --color-nh-recovery: #29369e;
+  --color-nh-night: #131313;
+  --color-nh-panel: #232323;
+  --color-nh-paper: #f5f2e8;
   --font-nh-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-nh-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
@@ -809,6 +815,18 @@ select:focus-visible,
    !important, sehingga utility Tailwind tidak bisa menang. Kelas ini adalah
    penawarnya — specificity input.class.class menyamai input:not():not() dan
    menang karena ditulis BELAKANGAN. Pola sama dgn .arkiv-assistant-shortcut-input. */
+/* Input email newsletter di beranda: latar krem datang dari pembungkusnya. */
+input.nh-landing-input.nh-landing-input,
+input.nh-landing-input.nh-landing-input:hover,
+input.nh-landing-input.nh-landing-input:focus,
+input.nh-landing-input.nh-landing-input:focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 input.arkiv-glass-input.arkiv-glass-input,
 input.arkiv-glass-input.arkiv-glass-input:hover,
 input.arkiv-glass-input.arkiv-glass-input:focus,

@@ -22,6 +22,8 @@ const PUBLIC_AUTH_PREFIXES = [
   "/qris/",
   "/site/sample/",
   "/site/demo/",
+  // Foto beranda (public/site/home) untuk pengunjung tanpa sesi.
+  "/site/home/",
   // Desktop NüHabit OS (/os) & alamat lamanya: tampil juga untuk pengunjung.
   "/arkiv-os",
   "/qa",

@@ -355,7 +355,8 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       "connect-src 'self' https:",
-      "frame-src 'self' https://accounts.google.com",
+      // www.google.com: peta lokasi (Google Maps embed) di beranda.
+      "frame-src 'self' https://accounts.google.com https://www.google.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
