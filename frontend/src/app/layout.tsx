@@ -19,9 +19,10 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", displa
 export const metadata: Metadata = {
   title: brandName(),
   description: `${brandOsName()} — ERP terintegrasi untuk operasional bisnis`,
+  // ?v= berubah setiap logo diganti, agar browser tidak memakai ikon lama dari cache.
   icons: {
-    icon: "/brand/favicon-64.png",
-    apple: "/brand/apple-touch-icon.png",
+    icon: "/brand/favicon-64.png?v=2026-12",
+    apple: "/brand/apple-touch-icon.png?v=2026-12",
   },
 };
 
