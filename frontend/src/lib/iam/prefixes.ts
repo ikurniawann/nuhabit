@@ -415,6 +415,7 @@ export const IAM = {
   siteContent: ["site.content"],
   siteArticles: ["site.articles"],
   siteEvents: ["site.events"],
+  siteNewsletter: ["site.newsletter"],
   /** Event → Kalender Event: satu kalender untuk event, kelas dan PT. */
   eventsCalendar: ["events.calendar"],
   /** Halaman pengelola event yang memakai dialog kalender (tautan, checklist, tempat). */

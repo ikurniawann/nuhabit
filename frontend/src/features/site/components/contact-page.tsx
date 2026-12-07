@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Camera, Mail, MapPin, MessageCircle, Music2, Play } from "lucide-react";
-import type { BranchSummary, SocialContent } from "../types";
+import type { BranchSummary, LocationContent, SocialContent } from "../types";
 import { GettingHere } from "./about/getting-here";
 import { LeadFormPage } from "./lead-form-page";
 import { Container, Section, Tile } from "./site-section";
@@ -10,7 +10,7 @@ function waHref(number: string): string {
 }
 
 /** The contact page: the CRM form with the HQ's channels and branch addresses beside it. */
-export function ContactPage({ social, branches }: { social: SocialContent; branches: BranchSummary[] }) {
+export function ContactPage({ social, branches, location }: { social: SocialContent; branches: BranchSummary[]; location: LocationContent }) {
   const hq = branches[0];
   const links = [
     { href: social.instagram, label: "Instagram", Icon: Camera },
@@ -108,7 +108,7 @@ export function ContactPage({ social, branches }: { social: SocialContent; branc
       />
       <Section className="pt-0">
         <Container>
-          <GettingHere />
+          <GettingHere location={location} />
         </Container>
       </Section>
     </>

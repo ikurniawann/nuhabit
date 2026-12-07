@@ -84,10 +84,86 @@ export interface AnalyticsContent {
   meta_pixel_id: string;
 }
 
+/* The 2026 site (Galo's Website Design 2026). Links are site paths or http(s)
+   URLs; "/#trial" opens the free-trial form. */
+
+export interface LinkedItem {
+  link_label: string;
+  link_href: string;
+}
+
+export interface LandingContent {
+  hero: { title: string; image_url: string };
+  intro: { kicker: string; title: string; lead: string; text: string; cta_label: string; cta_href: string; image_url: string };
+  approach: { title: string; items: ({ title: string; lead: string; text: string; image_url: string } & LinkedItem)[] };
+  routine: { line_1: string; line_2: string; image_url: string };
+  training: { kicker: string; items: ({ title: string; text: string; image_url: string } & LinkedItem)[] };
+  facilities: { title: string; items: { title: string; text: string; image_url: string }[] };
+  community: { title: string; lead: string; text: string; cta_label: string; image_url: string };
+  location: { title: string };
+  socials: { title: string; photos: { image_url: string }[] };
+}
+
+export interface FooterContent {
+  newsletter_title: string;
+  newsletter_placeholder: string;
+  newsletter_submit: string;
+  newsletter_success: string;
+  copyright: string;
+}
+
+export interface StoryContent {
+  kicker: string;
+  title: string;
+  text: string;
+  image_url: string;
+  shift: { kicker: string; title: string; text: string };
+  habits: { kicker: string; title: string; items: { title: string; points: string[] }[] };
+  day: { kicker: string; title: string; text: string; moments: { time: string; label: string; image_url: string }[] };
+  cta: { title: string; label: string; href: string };
+}
+
+export interface VenueContent {
+  kicker: string;
+  title: string;
+  text: string;
+  image_url: string;
+  zones: { title: string; text: string; image_url: string }[];
+  gallery: { image_url: string }[];
+}
+
+export interface LocationContent {
+  name: string;
+  address: string[];
+  map_query: string;
+  map_label: string;
+  kicker: string;
+  title: string;
+  distances: { place: string; km: string }[];
+  entrances: string[];
+}
+
+export interface TrainingIntroContent {
+  kicker: string;
+  title: string;
+  text: string;
+  image_url: string;
+  portfolio: string[];
+}
+
 export interface ContentByKey {
+  landing: LandingContent;
+  footer: FooterContent;
+  story: StoryContent;
+  venue: VenueContent;
+  location: LocationContent;
+  training_intro: TrainingIntroContent;
+  /** Earlier site; no page reads it any more. */
   home: HomeContent;
   training: TrainingContent;
+  /** Earlier site; no page reads it any more. */
   space: SpaceContent;
+  /** Earlier site; no page reads it any more. */
   brand: BrandContent;
   social: SocialContent;
   legal_privacy: LegalContent;
@@ -191,4 +267,29 @@ export interface PublicPlanBranch {
 export interface PublicPlansView {
   branch: PublicPlanBranch | null;
   plans: PublicPlan[];
+}
+
+export type SubscriberStatus = "subscribed" | "unsubscribed";
+
+/** A newsletter subscriber as Situs → Newsletter lists it. */
+export interface Subscriber {
+  id: string;
+  email: string;
+  status: SubscriberStatus;
+  source: string | null;
+  referrer: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  consent_at: string;
+  unsubscribed_at: string | null;
+  created_at: string;
+}
+
+export interface SubscriberPage {
+  items: Subscriber[];
+  total: number;
+  page: number;
+  limit: number;
+  counts: Record<SubscriberStatus, number>;
 }

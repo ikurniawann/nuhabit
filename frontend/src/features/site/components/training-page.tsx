@@ -3,11 +3,10 @@ import { ArrowRight, CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { stationHref } from "../lib/training";
-import type { BranchSummary, ClassTypeContent, CoachContent, TrainingContent } from "../types";
+import type { BranchSummary, ClassTypeContent, CoachContent, TrainingContent, TrainingIntroContent } from "../types";
 import type { PublicSession } from "../lib/timetable";
 import { UpcomingSessions } from "./home-discovery";
 import { PanelButton } from "./panel-button";
-import { TRAINING_INTRO } from "./about/content";
 import { ClassCard, CoachGrid, classPhoto, JoinBand } from "./training-parts";
 import { Container, Crosshair, EmptyNote, FALLBACK_PHOTOS, Kicker, PageHero, Section, SectionHeading, timetableHref } from "./site-section";
 
@@ -50,11 +49,11 @@ function BlockRuler({ phases }: { phases: Phase[] }) {
   );
 }
 
-export function TrainingPage({ training }: { training: TrainingContent }) {
+export function TrainingPage({ training, intro }: { training: TrainingContent; intro: TrainingIntroContent }) {
   const { class_types: classTypes, block, laws, stations } = training;
   return (
     <>
-      <PageHero kicker={TRAINING_INTRO.kicker} title={TRAINING_INTRO.title} text={TRAINING_INTRO.text} image={TRAINING_INTRO.image}>
+      <PageHero kicker={intro.kicker} title={intro.title} text={intro.text} image={intro.image_url}>
         <PanelButton panel="trial" size="lg" className="uppercase">Start a trial</PanelButton>
         <Button asChild variant="ink" size="lg" className="uppercase">
           <Link href="/training/timetable"><CalendarDays /> Class timetable</Link>
@@ -64,8 +63,8 @@ export function TrainingPage({ training }: { training: TrainingContent }) {
       <Section className="pt-0">
         <Container>
           <ul aria-label="What we train" className="flex flex-wrap gap-2.5">
-            {TRAINING_INTRO.portfolio.map((item) => (
-              <li key={item} className="rounded-full border border-white/15 px-5 py-2 font-display text-sm text-white uppercase">{item}</li>
+            {intro.portfolio.map((item, i) => (
+              <li key={i} className="rounded-full border border-white/15 px-5 py-2 font-display text-sm text-white uppercase">{item}</li>
             ))}
           </ul>
         </Container>

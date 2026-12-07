@@ -12,6 +12,7 @@ describe("isPublicAuthPath", () => {
     expect(isPublicAuthPath("/site/sample/training-session.webp")).toBe(true);
     expect(isPublicAuthPath("/site/home/hero.webp")).toBe(true);
     expect(isPublicAuthPath("/site/about/space-hero.webp")).toBe(true);
+    expect(isPublicAuthPath("/newsletter/unsubscribe")).toBe(true);
     expect(isPublicAuthPath("/qris/qris-logo.svg")).toBe(true);
     expect(isPublicAuthPath("/table-order/TBL-501-SEED")).toBe(true);
     expect(isPublicAuthPath("/api/table-order/products")).toBe(true);

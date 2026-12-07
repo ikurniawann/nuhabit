@@ -95,6 +95,8 @@ const PUBLIC_AUTH_PREFIXES = [
   "/franchise",
   "/equipment",
   "/contact",
+  // Berhenti langganan newsletter; token di query adalah satu-satunya kredensial.
+  "/newsletter",
   "/api/public/site",
   // Langganan ICS kalender event; token di query adalah satu-satunya kredensial.
   "/api/public/events",

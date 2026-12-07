@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { SitePanelsProvider } from "./panels";
 import { LandingFooter } from "../components/landing/landing-footer";
 import { LandingHeader } from "../components/landing/landing-header";
+import type { FooterContent } from "../types";
 
 export type SiteVariant = "default" | "landing";
 
@@ -33,10 +34,12 @@ function useBodyTheme() {
 export function SiteShell({
   memberLinked,
   variant = "default",
+  footer,
   children,
 }: {
   memberLinked: boolean;
   variant?: SiteVariant;
+  footer?: FooterContent;
   children: ReactNode;
 }) {
   useBodyTheme();
@@ -47,7 +50,7 @@ export function SiteShell({
         <main id="content" className={variant === "landing" ? "flex-1" : "flex-1 pt-[106px] md:pt-[111px]"}>
           {children}
         </main>
-        <LandingFooter />
+        <LandingFooter content={footer} />
       </div>
     </SitePanelsProvider>
   );

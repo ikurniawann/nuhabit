@@ -13,10 +13,10 @@ export default async function HomeRoute() {
   const { user } = await getUser();
 
   if (!user) {
-    const social = await fetchContent("social");
+    const [content, location, social] = await Promise.all([fetchContent("landing"), fetchContent("location"), fetchContent("social")]);
     return (
       <SiteLayout variant="landing">
-        <HomePage social={social} />
+        <HomePage content={content} location={location} social={social} />
       </SiteLayout>
     );
   }

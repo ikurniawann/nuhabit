@@ -264,6 +264,7 @@ var (
 	SiteContent                 = []string{"site.content"}
 	SiteArticles                = []string{"site.articles"}
 	SiteEvents                  = []string{"site.events"}
+	SiteNewsletter              = []string{"site.newsletter"}
 	EventsCalendar              = []string{"events.calendar"}
 	EventsAdmin                 = []string{"crm.engagement.events", "site.events"}
 	ItemsPrApproval             = []string{"items.general.purchasing.approval-pr", "items.product.approval.pr", "items.raw-material.approval.pr"}
@@ -530,6 +531,7 @@ var ByKey = map[string][]string{
 	"siteContent":                 SiteContent,
 	"siteArticles":                SiteArticles,
 	"siteEvents":                  SiteEvents,
+	"siteNewsletter":              SiteNewsletter,
 	"eventsCalendar":              EventsCalendar,
 	"eventsAdmin":                 EventsAdmin,
 	"itemsPrApproval":             ItemsPrApproval,

@@ -1,12 +1,20 @@
+import { FOOTER, LANDING, LOCATION, STORY, TRAINING_INTRO, VENUE } from "./content-2026";
 import type { ContentByKey, ContentKey } from "./types";
 
 /**
  * Fallback copy when the public API is unreachable. The Go module
  * (backend/internal/modules/site/domain/content.go) owns the real defaults
  * and merges stored values over them; these only keep a page rendering
- * during an outage, so they stay short.
+ * during an outage, so they stay short; the 2026 keys carry the full copy
+ * (content-2026.ts) because the site has no other text for them.
  */
 export const CONTENT_DEFAULTS: ContentByKey = {
+  landing: LANDING,
+  footer: FOOTER,
+  story: STORY,
+  venue: VENUE,
+  location: LOCATION,
+  training_intro: TRAINING_INTRO,
   home: {
     hero: {
       kicker: "HYROX training gym",

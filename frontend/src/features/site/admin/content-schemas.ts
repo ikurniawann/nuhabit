@@ -13,15 +13,147 @@ export interface ContentSchema {
   label: string;
   description: string;
   fields: SchemaField[];
+  /** A key of the earlier site that no page reads any more: hidden from the editor. */
+  legacy?: boolean;
 }
 
 const text = (name: string, label: string): SchemaField => ({ name, label, kind: "text" });
 const long = (name: string, label: string): SchemaField => ({ name, label, kind: "long" });
 const url = (name: string, label: string): SchemaField => ({ name, label, kind: "url" });
+const lines = (name: string, label: string): SchemaField => ({ name, label, kind: "strings" });
+const obj = (name: string, label: string, fields: SchemaField[]): SchemaField => ({ name, label, kind: "object", fields });
+
+type ItemSpec = { name: string; label: string; kind: "text" | "long" | "url" | "strings" };
+const list = (name: string, label: string, addLabel: string, fields: ItemSpec[]): SchemaField => ({ name, label, kind: "objects", addLabel, fields });
+const it = (name: string, label: string, kind: ItemSpec["kind"] = "text"): ItemSpec => ({ name, label, kind });
+
+/** Links are site paths (/training) or full URLs; "/#trial" opens the free-trial form. */
+const LINK = "Tautan (/halaman, https://…, atau /#trial untuk form trial)";
+
+const SCHEMAS_2026: Pick<Record<ContentKey, ContentSchema>, "landing" | "footer" | "story" | "venue" | "location" | "training_intro"> = {
+  landing: {
+    label: "Beranda",
+    description: "Semua bagian laman utama sesuai desain Website 2026, dari hero sampai foto Socials.",
+    fields: [
+      obj("hero", "Hero", [text("title", "Judul"), url("image_url", "Foto latar")]),
+      obj("intro", "Pembuka (Not your ordinary gym)", [
+        text("kicker", "Kicker"),
+        text("title", "Judul"),
+        text("lead", "Kalimat pembuka"),
+        long("text", "Paragraf (pisahkan paragraf dengan baris kosong)"),
+        text("cta_label", "Label tombol"),
+        text("cta_href", LINK),
+        url("image_url", "Foto"),
+      ]),
+      obj("approach", "The NUHABIT Approach", [
+        text("title", "Judul"),
+        list("items", "Kartu (warna judul mengikuti urutan: oranye, biru, hijau)", "Tambah kartu", [
+          it("title", "Judul"),
+          it("lead", "Kalimat tebal"),
+          it("text", "Teks", "long"),
+          it("link_label", "Label tautan"),
+          it("link_href", LINK),
+          it("image_url", "Foto", "url"),
+        ]),
+      ]),
+      obj("routine", "Change Your Routine", [text("line_1", "Baris 1"), text("line_2", "Baris 2"), url("image_url", "Foto latar")]),
+      obj("training", "Train With Purpose (tab)", [
+        text("kicker", "Kicker"),
+        list("items", "Tab", "Tambah tab", [
+          it("title", "Judul tab"),
+          it("text", "Teks", "long"),
+          it("image_url", "Foto", "url"),
+          it("link_label", "Label tautan"),
+          it("link_href", LINK),
+        ]),
+      ]),
+      obj("facilities", "Lifestyle & Facilities", [
+        text("title", "Judul"),
+        list("items", "Fasilitas", "Tambah fasilitas", [it("title", "Nama"), it("text", "Teks", "long"), it("image_url", "Foto", "url")]),
+      ]),
+      obj("community", "Find Your People", [
+        text("title", "Judul"),
+        text("lead", "Kalimat pembuka"),
+        long("text", "Teks"),
+        text("cta_label", "Label tombol (membuka form trial)"),
+        url("image_url", "Foto latar"),
+      ]),
+      obj("location", "Lokasi (alamat diisi di bagian Lokasi)", [text("title", "Judul")]),
+      obj("socials", "Socials", [text("title", "Judul"), list("photos", "Foto berjalan", "Tambah foto", [it("image_url", "Foto", "url")])]),
+    ],
+  },
+  footer: {
+    label: "Footer & Newsletter",
+    description: "Teks newsletter dan baris hak cipta di bawah setiap halaman.",
+    fields: [
+      text("newsletter_title", "Judul newsletter"),
+      text("newsletter_placeholder", "Placeholder email"),
+      text("newsletter_submit", "Label tombol"),
+      text("newsletter_success", "Pesan setelah berlangganan"),
+      text("copyright", "Baris hak cipta"),
+    ],
+  },
+  story: {
+    label: "Our Story",
+    description: "Halaman /brand. Jangan masukkan angka pasar, pendapatan, atau info investasi dari deck.",
+    fields: [
+      text("kicker", "Kicker"),
+      text("title", "Judul"),
+      long("text", "Teks"),
+      url("image_url", "Foto hero"),
+      obj("shift", "Why we started", [text("kicker", "Kicker"), text("title", "Judul"), long("text", "Teks")]),
+      obj("habits", "Empat kebiasaan (warna mengikuti urutan)", [
+        text("kicker", "Kicker"),
+        text("title", "Judul"),
+        list("items", "Kebiasaan", "Tambah kebiasaan", [it("title", "Nama"), it("points", "Isi (satu per baris)", "strings")]),
+      ]),
+      obj("day", "A day at NUHABIT", [
+        text("kicker", "Kicker"),
+        text("title", "Judul"),
+        long("text", "Teks"),
+        list("moments", "Momen", "Tambah momen", [it("time", "Jam"), it("label", "Kegiatan"), it("image_url", "Foto", "url")]),
+      ]),
+      obj("cta", "Ajakan penutup", [text("title", "Judul"), text("label", "Label tombol"), text("href", LINK)]),
+    ],
+  },
+  venue: {
+    label: "The Space",
+    description: "Halaman /space: area di Pasaraya Blok M dan galeri foto.",
+    fields: [
+      text("kicker", "Kicker"),
+      text("title", "Judul"),
+      long("text", "Teks"),
+      url("image_url", "Foto hero"),
+      list("zones", "Area", "Tambah area", [it("title", "Nama"), it("text", "Teks", "long"), it("image_url", "Foto", "url")]),
+      list("gallery", "Galeri", "Tambah foto", [it("image_url", "Foto", "url")]),
+    ],
+  },
+  location: {
+    label: "Lokasi",
+    description: "Alamat, peta dan akses gedung. Dipakai di beranda, The Space dan Contact.",
+    fields: [
+      text("name", "Nama tempat"),
+      lines("address", "Alamat (satu baris per baris)"),
+      text("map_query", "Kata kunci Google Maps"),
+      text("map_label", "Label tombol peta"),
+      text("kicker", "Kicker Getting here"),
+      text("title", "Judul Getting here"),
+      list("distances", "Jarak", "Tambah tempat", [it("place", "Tempat"), it("km", "Jarak (km)")]),
+      lines("entrances", "Pintu masuk (satu per baris)"),
+    ],
+  },
+  training_intro: {
+    label: "Training: pembuka",
+    description: "Hero dan daftar program di atas halaman /training.",
+    fields: [text("kicker", "Kicker"), text("title", "Judul"), long("text", "Teks"), url("image_url", "Foto hero"), lines("portfolio", "Program (satu per baris)")],
+  },
+};
 
 export const CONTENT_SCHEMAS: Record<ContentKey, ContentSchema> = {
+  ...SCHEMAS_2026,
   home: {
-    label: "Beranda",
+    legacy: true,
+    label: "Beranda (lama)",
     description: "Hero, partner, pilar, cerita anggota dan foto latihan. Gunakan hanya foto dan testimoni asli yang sudah diizinkan untuk tayang.",
     fields: [
       {
@@ -44,7 +176,7 @@ export const CONTENT_SCHEMAS: Record<ContentKey, ContentSchema> = {
     ],
   },
   training: {
-    label: "Training",
+    label: "Training: kelas & pelatih",
     description: "Jenis kelas, blok 8 minggu, Hukum NüHabit, stasiun HYROX, pelatih dan FAQ.",
     fields: [
       { name: "intro", label: "Pembuka", kind: "object", fields: [text("title", "Judul"), long("text", "Teks")] },
@@ -115,7 +247,8 @@ export const CONTENT_SCHEMAS: Record<ContentKey, ContentSchema> = {
     ],
   },
   space: {
-    label: "Ruang Latihan",
+    legacy: true,
+    label: "Ruang Latihan (lama)",
     description: "Judul, pengantar dan bagian bergambar.",
     fields: [
       text("title", "Judul"),
@@ -124,7 +257,8 @@ export const CONTENT_SCHEMAS: Record<ContentKey, ContentSchema> = {
     ],
   },
   brand: {
-    label: "Cerita Kami",
+    legacy: true,
+    label: "Cerita Kami (lama)",
     description: "Cerita merek dalam markdown dan nilai-nilai.",
     fields: [
       text("title", "Judul"),
@@ -148,4 +282,5 @@ export const CONTENT_SCHEMAS: Record<ContentKey, ContentSchema> = {
   },
 };
 
-export const CONTENT_KEYS = Object.keys(CONTENT_SCHEMAS) as ContentKey[];
+/** Editor order; the earlier site's keys stay out. */
+export const CONTENT_KEYS = (Object.keys(CONTENT_SCHEMAS) as ContentKey[]).filter((key) => !CONTENT_SCHEMAS[key].legacy);

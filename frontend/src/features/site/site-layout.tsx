@@ -9,12 +9,13 @@ const GTM_ID = /^GTM-[A-Z0-9]+$/;
 const PIXEL_ID = /^\d{5,20}$/;
 
 /**
- * Server half of the public shell: loads the analytics ids, reads whether a member session cookie exists (a link
+ * Server half of the public shell: loads the analytics ids and the footer copy, reads whether a member session cookie exists (a link
  * only; the member area validates it) and hands the rest to SiteShell.
  */
 export async function SiteLayout({ children, variant = "default" }: { children: ReactNode; variant?: SiteVariant }) {
-  const [analytics, cookieStore] = await Promise.all([
+  const [analytics, footer, cookieStore] = await Promise.all([
     fetchContent("analytics"),
+    fetchContent("footer"),
     cookies(),
   ]);
   const memberLinked = Boolean(cookieStore.get(MEMBER_SESSION_COOKIE)?.value);
@@ -33,7 +34,7 @@ export async function SiteLayout({ children, variant = "default" }: { children: 
           {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixel}');fbq('track','PageView');`}
         </Script>
       ) : null}
-      <SiteShell memberLinked={memberLinked} variant={variant}>
+      <SiteShell memberLinked={memberLinked} variant={variant} footer={footer}>
         {children}
       </SiteShell>
     </>
