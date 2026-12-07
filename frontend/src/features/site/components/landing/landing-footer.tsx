@@ -19,7 +19,7 @@ export function LandingFooter() {
           <Wordmark className="h-10 w-auto sm:h-14 lg:h-[56px]" />
         </Link>
         <div className="flex flex-col justify-between gap-10 lg:pt-[23px]">
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
             {FOOTER_COLUMNS.map((column, i) => (
               <ul key={i} className="flex flex-col gap-2.5">
                 {column.map((item) => (

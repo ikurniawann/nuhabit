@@ -24,6 +24,8 @@ const PUBLIC_AUTH_PREFIXES = [
   "/site/demo/",
   // Foto beranda (public/site/home) untuk pengunjung tanpa sesi.
   "/site/home/",
+  // Foto Our Story, The Space dan Training (public/site/about) dari deck NUHABIT.
+  "/site/about/",
   // Desktop NüHabit OS (/os) & alamat lamanya: tampil juga untuk pengunjung.
   "/arkiv-os",
   "/qa",

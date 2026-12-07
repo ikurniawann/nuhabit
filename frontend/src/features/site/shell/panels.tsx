@@ -31,7 +31,7 @@ export const PANELS: Record<PanelKind, PanelEntry> = {
 
 export { BRANCH_COOKIE };
 
-/** The branch slug the visitor picked in the footer, from document.cookie. */
+/** The branch slug the visitor picked on /join, from document.cookie. */
 export function readBranchCookie(cookie: string): string | undefined {
   const match = cookie.split(/;\s*/).find((part) => part.startsWith(`${BRANCH_COOKIE}=`));
   const value = match ? decodeURIComponent(match.slice(BRANCH_COOKIE.length + 1)) : "";

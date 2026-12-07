@@ -827,6 +827,110 @@ input.nh-landing-input.nh-landing-input:focus-visible {
   outline: none !important;
 }
 
+/* Situs publik (desain Website 2026): kanvas hitam, aksen oranye, Outfit.
+   SiteShell memasang .nh-site + data-theme="dark" di pembungkus situs dan di
+   <body> (agar dialog/sheet yang di-portal ikut). Selector ganda + !important
+   mengalahkan [data-theme="dark"] di atas yang juga memakai !important. */
+.nh-site.nh-site {
+  --brand-primary: #e08605;
+  --primary-foreground: #000;
+  --wit-accent-strong: #e08605;
+  --wit-accent-dark: #f09a1c;
+  --wit-accent-soft: rgb(224 134 5 / 0.16);
+  --wit-accent-foreground: #000;
+  --wit-brand-text: #e08605;
+  --background: #000 !important;
+  --foreground: #fff !important;
+  --card: #161616 !important;
+  --card-foreground: #fff !important;
+  --popover: #161616;
+  --popover-foreground: #fff;
+  --secondary: #232323;
+  --secondary-foreground: #fff;
+  --muted: #1c1c1c;
+  --muted-foreground: #a6a6a6;
+  --border: #2b2b2b !important;
+  --input: #3a3a3a !important;
+  --ring: #e08605;
+  --wit-surface: #0d0d0d;
+  --wit-surface-2: #1c1c1c;
+  --wit-body: #d9d9d9;
+  --wit-ink: #131313;
+  --wit-ink-2: #1c1c1c;
+  --wit-ink-3: #232323;
+  --wit-on-ink-muted: #bdbdbd;
+  --color-forest: #e08605;
+  --color-on-ink: #f5f2e8;
+  /* Aliasan @theme dihitung di :root; CSS mentah (prose-site dll.) membaca
+     var(--color-*), jadi alias itu dideklarasikan ulang di cakupan ini. */
+  --color-body: var(--wit-body);
+  --color-accent: var(--brand-primary);
+  --color-accent-strong: var(--wit-accent-strong);
+  --color-accent-dark: var(--wit-accent-dark);
+  --color-accent-soft: var(--wit-accent-soft);
+  --color-accent-foreground: var(--wit-accent-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface: var(--wit-surface);
+  --color-surface-2: var(--wit-surface-2);
+  --color-ink: var(--wit-ink);
+  --shadow-card: none;
+  --shadow-float: none;
+  --shadow-glow: none;
+  --radius: 0.3125rem;
+  --font-sans-stack: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-sans-stack);
+}
+/* Toko publik (.theme-light) tetap terang di dalam situs gelap: hijau/lime
+   lama diganti hitam/oranye, dan alias --color-* dihitung ulang di sini. */
+.nh-site .theme-light {
+  --color-forest: #131313;
+  --color-everglade: #2b2b2b;
+  --color-lime: #e08605;
+  --color-lemon: #f09a1c;
+  --wit-accent-soft: rgb(224 134 5 / 0.14) !important;
+  --wit-brand-text: #131313 !important;
+  --wit-surface-2: #f5f2e8 !important;
+  --color-body: var(--wit-body);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface: var(--wit-surface);
+  --color-surface-2: var(--wit-surface-2);
+  --color-ink: var(--wit-ink);
+  font-family: var(--font-sans-stack);
+}
+.nh-site .notch {
+  clip-path: none;
+  border-radius: 5px;
+}
+/* Tombol di situs: ExtraBold seperti desain; varian "ink" (gelap) hilang di
+   kanvas hitam, jadi di sini ia menjadi pil krem sebagai tombol kedua. */
+.nh-site [data-slot="button"] {
+  font-weight: 800;
+}
+.nh-site [data-slot="button"].bg-ink,
+.nh-site [data-slot="button"].bg-ink:hover {
+  background-color: #f5f2e8;
+  color: #000;
+}
+.nh-site input:not([type="checkbox"]):not([type="radio"]):not(.nh-landing-input):focus,
+.nh-site input:not([type="checkbox"]):not([type="radio"]):not(.nh-landing-input):focus-visible,
+.nh-site textarea:focus,
+.nh-site textarea:focus-visible,
+.nh-site select:focus,
+.nh-site select:focus-visible,
+.nh-site [data-slot="select-trigger"]:focus-visible {
+  border-color: #e08605 !important;
+  box-shadow: 0 0 0 3px rgb(224 134 5 / 0.25) !important;
+}
+
 input.arkiv-glass-input.arkiv-glass-input,
 input.arkiv-glass-input.arkiv-glass-input:hover,
 input.arkiv-glass-input.arkiv-glass-input:focus,

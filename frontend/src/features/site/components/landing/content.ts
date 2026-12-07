@@ -34,6 +34,19 @@ export const HEADER_NAV: LandingLink[] = [
 
 export const JOIN_LINK: LandingLink = { label: "Join NUHABIT", href: "/join" };
 
+/**
+ * Existing pages the Figma navigation does not show. The mobile menu and a
+ * fourth footer column keep them reachable until the client decides.
+ */
+export const MORE_NAV: LandingLink[] = [
+  { label: "Locations", href: "/locations" },
+  { label: "News", href: "/news" },
+  { label: "Shop", href: "/apparel" },
+  { label: "Equipment", href: "/equipment" },
+  { label: "Careers", href: "/career" },
+  { label: "Own a Gym", href: "/franchise" },
+];
+
 export const FOOTER_COLUMNS: LandingLink[][] = [
   HEADER_NAV,
   [
@@ -46,6 +59,7 @@ export const FOOTER_COLUMNS: LandingLink[][] = [
     { label: "Contact", href: "/contact" },
     { label: "Social", href: `/#${ANCHORS.socials}` },
   ],
+  MORE_NAV,
 ];
 
 /** The design's legal row; the copyright line is its placeholder text. */

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { HEADER_NAV, JOIN_LINK } from "./content";
+import { useCartCount } from "../../lib/cart-count";
+import { useSitePanels } from "../../shell/panels";
+import { HEADER_NAV, JOIN_LINK, MORE_NAV } from "./content";
 
 export function Wordmark({ className }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -23,9 +25,32 @@ export function OrangeButton({ href, children, className = "" }: { href: string;
   );
 }
 
-/** The floating translucent bar of the landing page; a sheet holds the links on small screens. */
-export function LandingHeader() {
+/** The cart button; it shows only once the cart holds something, so the bar matches the design. */
+function CartButton() {
+  const panels = useSitePanels();
+  const count = useCartCount();
+  if (count === 0) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => panels.open("cart")}
+      aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
+      className="relative flex size-10 shrink-0 items-center justify-center rounded-full text-[#f5f1e8] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-nh-orange"
+    >
+      <ShoppingBag className="size-5" />
+      <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-nh-orange px-1 text-[11px] font-bold text-black">
+        {count > 99 ? "99+" : count}
+      </span>
+    </button>
+  );
+}
+
+/** The floating translucent bar of the site (Website 2026 design); a sheet holds the links on small screens. */
+export function LandingHeader({ memberLinked = false }: { memberLinked?: boolean }) {
   const [open, setOpen] = useState(false);
+  const account = memberLinked
+    ? { href: "/member", label: "Member Area" }
+    : { href: "/member/auth/login", label: "Member login" };
   return (
     <header className="fixed inset-x-0 top-0 z-30 px-4 pt-4 md:px-10 md:pt-[21px]">
       <div className="mx-auto flex h-[70px] max-w-[1360px] items-center gap-4 rounded-[5px] bg-nh-panel/50 pr-4 pl-5 backdrop-blur-md lg:pr-9 lg:pl-[21px]">
@@ -39,14 +64,17 @@ export function LandingHeader() {
             </Link>
           ))}
         </nav>
-        <OrangeButton href={JOIN_LINK.href} className="ml-auto hidden px-6 sm:inline-flex lg:ml-[clamp(1.5rem,3.8vw,3.4rem)] lg:px-10">
-          {JOIN_LINK.label}
-        </OrangeButton>
+        <div className="ml-auto flex items-center gap-2 lg:ml-[clamp(1rem,2.4vw,2.2rem)]">
+          <CartButton />
+          <OrangeButton href={JOIN_LINK.href} className="hidden px-6 sm:inline-flex lg:px-10">
+            {JOIN_LINK.label}
+          </OrangeButton>
+        </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="ml-auto flex size-10 items-center justify-center rounded-full text-[#f5f1e8] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-nh-orange sm:ml-0 lg:hidden"
+          className="flex size-10 items-center justify-center rounded-full text-[#f5f1e8] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-nh-orange sm:ml-0 lg:hidden"
         >
           <Menu className="size-6" />
         </button>
@@ -61,14 +89,26 @@ export function LandingHeader() {
               <X className="size-5" />
             </button>
           </SheetHeader>
-          <nav aria-label="Navigation" className="flex flex-col px-4">
+          <nav aria-label="Navigation" className="flex flex-col overflow-y-auto px-4">
             {HEADER_NAV.map((item) => (
               <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className="border-b border-white/10 py-4 font-display text-lg uppercase hover:text-nh-orange">
                 {item.label}
               </Link>
             ))}
+            <ul className="grid grid-cols-2 gap-x-4 pt-4">
+              {MORE_NAV.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} onClick={() => setOpen(false)} className="block py-2.5 font-display text-sm text-nh-paper/70 uppercase hover:text-nh-orange">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
-          <div className="mt-auto p-4">
+          <div className="mt-auto flex flex-col gap-2 p-4">
+            <Link href={account.href} onClick={() => setOpen(false)} className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 font-display text-sm font-bold text-nh-paper uppercase hover:border-nh-orange hover:text-nh-orange">
+              {account.label}
+            </Link>
             <OrangeButton href={JOIN_LINK.href} className="w-full">{JOIN_LINK.label}</OrangeButton>
           </div>
         </SheetContent>
