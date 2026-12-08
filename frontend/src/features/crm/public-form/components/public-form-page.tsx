@@ -15,7 +15,7 @@ export function PublicFormPage({ form }: { form: PublicFormView }) {
   return (
     <main className="relative min-h-screen bg-jungle">
       <div className="absolute inset-0">
-        <Image src="/brand/wallpaper.webp" alt="" fill priority className="object-cover opacity-25" sizes="100vw" />
+        <Image src="/brand/wallpaper.webp?v=2026-12" alt="" fill priority className="object-cover opacity-25" sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-b from-jungle/80 via-forest/85 to-jungle/95" />
       </div>
 

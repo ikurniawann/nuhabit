@@ -27,7 +27,7 @@ export interface WallpaperItem {
  * localStorage/user_desktop_prefs — mengganti id akan mereset pilihan user.
  */
 export const BUILTIN_WALLPAPERS: WallpaperItem[] = [
-  { id: "arkiv", name: brandName(), src: "/brand/wallpaper.webp" },
+  { id: "arkiv", name: brandName(), src: "/brand/wallpaper.webp?v=2026-12" },
   { id: "pink", name: "Deep Forest", src: "linear-gradient(135deg,#080808,#131313 45%,#131313)" },
   { id: "midnight", name: "Midnight", src: "linear-gradient(135deg,#0a0a0a,#131313 52%,#1c1c1c)" },
   { id: "glass", name: "Everglade", src: "linear-gradient(135deg,#232323,#131313 48%,#131313)" },

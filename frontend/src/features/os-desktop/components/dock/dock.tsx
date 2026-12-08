@@ -32,7 +32,7 @@ function DockButton({ label, icon: Icon, onClick, active, running = false }: Doc
       onClick={onClick}
       className={`group relative grid size-10 shrink-0 place-items-center rounded-xl transition duration-200 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none sm:size-12 sm:rounded-2xl ${
         active
-          ? "bg-accent text-accent-foreground shadow-[0_8px_24px_rgba(218,255,89,.28)]"
+          ? "bg-accent text-accent-foreground shadow-[0_8px_24px_rgba(224,134,5,.28)]"
           : "border border-white/8 bg-white/[0.06] text-white/80 hover:bg-white/12 hover:text-white"
       }`}
     >

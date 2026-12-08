@@ -9,6 +9,7 @@
     "db:seed:super-admin": "node seeders/super-admin.js",
     "db:seed:iam-menus": "node seeders/iam-menus.js",
     "db:seed:iam-admin": "node seeders/iam-admin-permissions.js",
+    "db:seed:desktop-wallpaper": "node seeders/desktop-wallpaper-reset.js",
     "db:seed:iam-roles": "node seeders/iam-role-permissions.js",
     "db:seed:iam": "pnpm run db:seed:iam-menus && pnpm run db:seed:iam-admin && pnpm run db:seed:iam-roles",
     "db:seed:demo-sulu": "node seeders/demo-sulu-user.js",

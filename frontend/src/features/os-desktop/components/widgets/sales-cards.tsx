@@ -218,7 +218,7 @@ export function PulseCard({ d, failed, go, onAskDo }: CardContext) {
                   key={h.tanggal}
                   title={`${h.tanggal}: ${formatRupiah(h.omzet)}`}
                   style={{ height: `${Math.max(8, (h.omzet / maxDay) * 100)}%` }}
-                  className={`min-w-[10px] flex-1 rounded-t-md ${i === 6 ? "bg-accent shadow-[0_0_14px_rgba(218,255,89,.45)]" : "bg-gradient-to-t from-pink-500/40 to-pink-300/80"}`}
+                  className={`min-w-[10px] flex-1 rounded-t-md ${i === 6 ? "bg-accent shadow-[0_0_14px_rgba(224,134,5,.45)]" : "bg-gradient-to-t from-pink-500/40 to-pink-300/80"}`}
                 />
               ))}
             </div>

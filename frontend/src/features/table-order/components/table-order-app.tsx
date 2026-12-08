@@ -63,7 +63,7 @@ import { OrderTracking } from "./order-tracking";
 import { VariantSheet } from "./variant-sheet";
 import { DecrementSheet } from "./decrement-sheet";
 
-const HERO_IMAGE = "/brand/wallpaper.webp";
+const HERO_IMAGE = "/brand/wallpaper.webp?v=2026-12";
 
 type View = "menu" | "tracking" | "orders";
 

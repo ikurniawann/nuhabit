@@ -92,7 +92,7 @@ export function GeoMap({
           line.setStyle(
             new Style({
               stroke: new Stroke({
-                color: track.color ?? `rgba(0, 40, 26, ${track.opacity ?? 1})`,
+                color: track.color ?? `rgba(19, 19, 19, ${track.opacity ?? 1})`,
                 width: track.width ?? 4,
                 lineCap: "round",
                 lineJoin: "round",
