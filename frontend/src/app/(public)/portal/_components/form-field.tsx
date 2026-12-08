@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 const CONTROL_BASE =
-  "flex h-10 w-full rounded-md border bg-transparent py-2 text-sm outline-none transition-colors focus:border-[#00281a] disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-10 w-full rounded-md border bg-transparent py-2 text-sm outline-none transition-colors focus:border-[#131313] disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Input and select classes for the careers form; `withIcon` leaves room for an icon on the left. */
 export function controlClass(hasError = false, withIcon = false) {
-  return `${CONTROL_BASE} ${withIcon ? "pl-9" : "px-3"} ${hasError ? "border-[#00281a]" : "border-[#e3dbcc]"}`;
+  return `${CONTROL_BASE} ${withIcon ? "pl-9" : "px-3"} ${hasError ? "border-[#131313]" : "border-[#e3dbcc]"}`;
 }
 
 interface FormFieldProps {
@@ -19,11 +19,11 @@ interface FormFieldProps {
 export function FormField({ id, label, required, error, children }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-xs font-bold uppercase tracking-[0.12em] text-[#2a332e]">
-        {label} {required && <span className="text-[#00281a]">*</span>}
+      <label htmlFor={id} className="text-xs font-bold uppercase tracking-[0.12em] text-[#2b2b2b]">
+        {label} {required && <span className="text-[#131313]">*</span>}
       </label>
       {children}
-      {error && <p className="text-xs text-[#00281a]">{error}</p>}
+      {error && <p className="text-xs text-[#131313]">{error}</p>}
     </div>
   );
 }

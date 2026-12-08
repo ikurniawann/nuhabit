@@ -105,9 +105,9 @@ export function GeoMap({
       }
       if (track.markers ?? current.length === 1) {
         const start = new Feature(new Point(coords[0]!));
-        start.setStyle(dotStyle(6, "#abde67", 2));
+        start.setStyle(dotStyle(6, "#f09a1c", 2));
         const end = new Feature(new Point(coords[coords.length - 1]!));
-        end.setStyle(dotStyle(6, "#1c261b", 2));
+        end.setStyle(dotStyle(6, "#1c1c1c", 2));
         source.addFeatures([start, end]);
       }
     }
@@ -159,7 +159,7 @@ export function GeoMap({
       }),
     );
     const dot = new Feature(new Point(centre));
-    dot.setStyle(dotStyle(7, "#00281a", 2.5));
+    dot.setStyle(dotStyle(7, "#131313", 2.5));
     source.addFeatures([halo, dot]);
     map
       .getView()

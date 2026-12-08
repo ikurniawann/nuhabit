@@ -102,7 +102,7 @@ export function YouPage() {
             textAnchor="middle"
             fontSize="16"
             fontWeight="800"
-            fill="#1c261b"
+            fill="#1c1c1c"
           >
             {Math.round(goalPct * 100)}%
           </text>

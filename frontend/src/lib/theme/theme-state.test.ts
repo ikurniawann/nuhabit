@@ -11,8 +11,8 @@ import {
 describe("resolveBrand", () => {
   it("uses preset colors by default", () => {
     expect(resolveBrand(DEFAULT_THEME_STATE)).toEqual({
-      primary: "#daff59",
-      secondary: "#00281a",
+      primary: "#e08605",
+      secondary: "#131313",
     });
   });
   it("keeps the guideline colors when an old custom theme is stored", () => {
@@ -21,7 +21,7 @@ describe("resolveBrand", () => {
       customPrimary: "#0ea5e9",
       customSecondary: "#6366f1",
     });
-    expect(brand).toEqual({ primary: "#daff59", secondary: "#00281a" });
+    expect(brand).toEqual({ primary: "#e08605", secondary: "#131313" });
   });
 });
 

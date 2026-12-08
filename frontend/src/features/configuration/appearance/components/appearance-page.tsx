@@ -27,14 +27,14 @@ import { fetchCompanyAppearance, saveCompanyAppearance } from "../api";
 import { AppearancePreview } from "./appearance-preview";
 
 const BRAND_COLORS = [
-  { name: "White Beige", hex: "#f3ece2", dark: false },
-  { name: "Deep Forest Green", hex: "#00281a", dark: true },
-  { name: "Pale Lime", hex: "#daff59", dark: false },
-  { name: "Dark Jungle", hex: "#1c261b", dark: true },
-  { name: "Everglade", hex: "#203b32", dark: true },
-  { name: "Lettuce", hex: "#abde67", dark: false },
-  { name: "Lemon Lime", hex: "#eeffb1", dark: false },
-  { name: "Mint Cream", hex: "#fdfff2", dark: false },
+  { name: "White Beige", hex: "#f5f2e8", dark: false },
+  { name: "Deep Forest Green", hex: "#131313", dark: true },
+  { name: "Pale Lime", hex: "#e08605", dark: false },
+  { name: "Dark Jungle", hex: "#1c1c1c", dark: true },
+  { name: "Everglade", hex: "#232323", dark: true },
+  { name: "Lettuce", hex: "#f09a1c", dark: false },
+  { name: "Lemon Lime", hex: "#fcebd2", dark: false },
+  { name: "Mint Cream", hex: "#fffdf8", dark: false },
   { name: "Golden Ochre", hex: "#c9a227", dark: false },
 ] as const;
 
@@ -165,7 +165,7 @@ export function AppearancePage() {
                   className="flex min-h-20 flex-col justify-end rounded-lg p-2 text-[10px] leading-tight"
                   style={{
                     backgroundColor: color.hex,
-                    color: color.dark ? "#fdfff2" : "#00281a",
+                    color: color.dark ? "#fffdf8" : "#131313",
                   }}
                 >
                   <span className="font-semibold">{color.name}</span>

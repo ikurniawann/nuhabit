@@ -3,12 +3,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* NüHabit Brand Guideline 2026 (docs/frontend-conventions.md), di atas tata letak WIT.
-   Warna utama: White Beige #f3ece2, Deep Forest Green #00281a, Pale Lime #daff59.
-   Fungsional: Dark Jungle #1c261b, Everglade #203b32, Lettuce #abde67,
-   Lemon Lime #eeffb1, Mint Cream #fdfff2, Golden Ochre #c9a227. Judul Outfit, isi Manrope.
+/* NüHabit brand, desain Website 2026 (landing page), di atas tata letak WIT.
+   Warna utama: Night #131313, Panel #232323, Paper #f5f2e8, Orange #e08605.
+   Turunan: oranye muda #f09a1c, tint oranye #fcebd2, oranye teks #a35f00
+   (5.0:1 di putih). Judul Outfit, isi Manrope. Oranye hanya jadi isian dengan
+   teks #131313 (6.7:1); di latar terang oranye tidak pernah jadi teks (2.8:1).
    Kanvas dan kartu memakai putih. Palet `pink-*` (dipakai halaman lama sebagai
-   warna merek) ditimpa putih → lime → forest; `gray-*`, `slate-*`, `zinc-*`,
+   warna merek) ditimpa putih → oranye → hitam; `gray-*`, `slate-*`, `zinc-*`,
    `neutral-*` ditimpa tangga netral menuju ink; tingkat 400 dipakai sebagai teks,
    jadi #76726a (4.8:1 di putih). */
 @theme {
@@ -17,25 +18,25 @@
   --default-transition-timing-function: var(--ease-standard);
   --color-pink-50: #ffffff;
   --color-pink-100: #ffffff;
-  --color-pink-200: #e3ff8a;
-  --color-pink-300: #daff59;
-  --color-pink-400: #abde67;
-  --color-pink-500: #4d8a1c;
-  --color-pink-600: #203b32;
-  --color-pink-700: #00281a;
-  --color-pink-800: #001f14;
-  --color-pink-900: #00160e;
-  --color-pink-950: #000d08;
+  --color-pink-200: #f6c77f;
+  --color-pink-300: #e08605;
+  --color-pink-400: #f09a1c;
+  --color-pink-500: #a35f00;
+  --color-pink-600: #232323;
+  --color-pink-700: #131313;
+  --color-pink-800: #0d0d0d;
+  --color-pink-900: #080808;
+  --color-pink-950: #000000;
   --color-fuchsia-50: #ffffff;
   --color-fuchsia-100: #ffffff;
-  --color-fuchsia-200: #edf2ed;
-  --color-fuchsia-300: #daff59;
-  --color-fuchsia-400: #abde67;
-  --color-fuchsia-500: #4d8a1c;
-  --color-fuchsia-600: #203b32;
-  --color-fuchsia-700: #00281a;
-  --color-fuchsia-800: #001f14;
-  --color-fuchsia-900: #00160e;
+  --color-fuchsia-200: #f2f0ea;
+  --color-fuchsia-300: #e08605;
+  --color-fuchsia-400: #f09a1c;
+  --color-fuchsia-500: #a35f00;
+  --color-fuchsia-600: #232323;
+  --color-fuchsia-700: #131313;
+  --color-fuchsia-800: #0d0d0d;
+  --color-fuchsia-900: #080808;
   --color-rose-50: #ffffff;
   --color-rose-100: #ffffff;
   --color-rose-200: #e3dbcc;
@@ -47,66 +48,66 @@
   --color-rose-800: #651616;
   --color-rose-900: #450a0a;
 
-  --color-gray-50: #f7f9f7;
-  --color-gray-100: #edf2ed;
+  --color-gray-50: #f9f8f4;
+  --color-gray-100: #f2f0ea;
   --color-gray-200: #e3dbcc;
   --color-gray-300: #d4cbbb;
   --color-gray-400: #76726a;
-  --color-gray-500: #5f6b62;
-  --color-gray-600: #4a544d;
-  --color-gray-700: #2a332e;
-  --color-gray-800: #1c261b;
-  --color-gray-900: #131a1c;
-  --color-gray-950: #0b100f;
-  --color-slate-50: #f7f9f7;
-  --color-slate-100: #edf2ed;
+  --color-gray-500: #666666;
+  --color-gray-600: #4d4d4d;
+  --color-gray-700: #2b2b2b;
+  --color-gray-800: #1c1c1c;
+  --color-gray-900: #131313;
+  --color-gray-950: #0a0a0a;
+  --color-slate-50: #f9f8f4;
+  --color-slate-100: #f2f0ea;
   --color-slate-200: #e3dbcc;
   --color-slate-300: #d4cbbb;
   --color-slate-400: #76726a;
-  --color-slate-500: #5f6b62;
-  --color-slate-600: #4a544d;
-  --color-slate-700: #2a332e;
-  --color-slate-800: #1c261b;
-  --color-slate-900: #131a1c;
-  --color-slate-950: #0b100f;
-  --color-zinc-50: #f7f9f7;
-  --color-zinc-100: #edf2ed;
+  --color-slate-500: #666666;
+  --color-slate-600: #4d4d4d;
+  --color-slate-700: #2b2b2b;
+  --color-slate-800: #1c1c1c;
+  --color-slate-900: #131313;
+  --color-slate-950: #0a0a0a;
+  --color-zinc-50: #f9f8f4;
+  --color-zinc-100: #f2f0ea;
   --color-zinc-200: #e3dbcc;
   --color-zinc-300: #d4cbbb;
   --color-zinc-400: #76726a;
-  --color-zinc-500: #5f6b62;
-  --color-zinc-600: #4a544d;
-  --color-zinc-700: #2a332e;
-  --color-zinc-800: #1c261b;
-  --color-zinc-900: #131a1c;
-  --color-zinc-950: #0b100f;
-  --color-neutral-50: #f7f9f7;
-  --color-neutral-100: #edf2ed;
+  --color-zinc-500: #666666;
+  --color-zinc-600: #4d4d4d;
+  --color-zinc-700: #2b2b2b;
+  --color-zinc-800: #1c1c1c;
+  --color-zinc-900: #131313;
+  --color-zinc-950: #0a0a0a;
+  --color-neutral-50: #f9f8f4;
+  --color-neutral-100: #f2f0ea;
   --color-neutral-200: #e3dbcc;
   --color-neutral-300: #d4cbbb;
   --color-neutral-400: #76726a;
-  --color-neutral-500: #5f6b62;
-  --color-neutral-600: #4a544d;
-  --color-neutral-700: #2a332e;
-  --color-neutral-800: #1c261b;
-  --color-neutral-900: #131a1c;
-  --color-neutral-950: #0b100f;
+  --color-neutral-500: #666666;
+  --color-neutral-600: #4d4d4d;
+  --color-neutral-700: #2b2b2b;
+  --color-neutral-800: #1c1c1c;
+  --color-neutral-900: #131313;
+  --color-neutral-950: #0a0a0a;
 
   --font-mono: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  /* Portal member (/member): palet NüHabit mobile — White Beige ground, Deep
-     Forest Green, Pale Lime accent; Outfit untuk judul, Manrope untuk isi. */
+  /* Portal member (/member): palet Website 2026. Nama token lama (forest,
+     lime) dipertahankan; nilainya kini hitam #131313 dan oranye #e08605. */
   --color-nh-beige: #ffffff;
   --color-nh-cream: #ffffff;
-  --color-nh-raised: #f7f9f7;
+  --color-nh-raised: #f9f8f4;
   --color-nh-line: #e3dbcc;
-  --color-nh-ink: #131a1c;
-  --color-nh-ink-soft: #1c261b;
-  --color-nh-forest: #00281a;
-  --color-nh-lime: #daff59;
-  --color-nh-lime-soft: #eeffb1;
-  --color-nh-lettuce: #abde67;
-  --color-nh-muted: #5f6b62;
+  --color-nh-ink: #131313;
+  --color-nh-ink-soft: #1c1c1c;
+  --color-nh-forest: #131313;
+  --color-nh-lime: #e08605;
+  --color-nh-lime-soft: #fcebd2;
+  --color-nh-lettuce: #f09a1c;
+  --color-nh-muted: #666666;
   --color-nh-ok: #356a0e;
   --color-nh-warn: #7a5f0f;
   --color-nh-danger: #b92b30;
@@ -123,18 +124,18 @@
   --radius-hero: 1.75rem;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 1px 2px rgb(0 40 26 / 0.03), 0 10px 30px -14px rgb(0 40 26 / 0.12);
-  --shadow-float: 0 14px 40px -12px rgb(19 26 28 / 0.28);
-  --shadow-up: 0 -10px 30px -14px rgb(19 26 28 / 0.25);
+  --shadow-card: 0 1px 2px rgb(19 19 19 / 0.03), 0 10px 30px -14px rgb(19 19 19 / 0.12);
+  --shadow-float: 0 14px 40px -12px rgb(19 19 19 / 0.28);
+  --shadow-up: 0 -10px 30px -14px rgb(19 19 19 / 0.25);
 
-  /* Warna merek bernama, untuk kode baru. */
+  /* Warna merek bernama, untuk kode baru. `forest` = hitam, `lime` = oranye. */
   --color-beige: #ffffff;
-  --color-forest: #00281a;
-  --color-lime: #daff59;
-  --color-everglade: #203b32;
-  --color-jungle: #1c261b;
-  --color-lettuce: #abde67;
-  --color-lemon: #eeffb1;
+  --color-forest: #131313;
+  --color-lime: #e08605;
+  --color-everglade: #232323;
+  --color-jungle: #1c1c1c;
+  --color-lettuce: #f09a1c;
+  --color-lemon: #fcebd2;
   --color-mint: #ffffff;
   --color-ochre: #c9a227;
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
@@ -154,9 +155,9 @@
 
 /* Expose CSS variables to Tailwind's utility generator.
    Penamaan: shadcn `muted` tetap latar abu (bg-muted) dan teks sekunder memakai
-   `text-muted-foreground`. `accent` = isian Pale Lime; teks di atasnya selalu
-   `text-accent-foreground` (Deep Forest). Lime tidak pernah jadi teks/ikon di
-   permukaan terang (kontras 1.03 di beige); di sana pakai `text-forest`. */
+   `text-muted-foreground`. `accent` = isian oranye; teks di atasnya selalu
+   `text-accent-foreground` (hitam). Oranye tidak pernah jadi teks/ikon di
+   permukaan terang (kontras 2.8 di putih); di sana pakai `text-forest`. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -182,7 +183,7 @@
   --color-accent-dark: var(--wit-accent-dark);
   --color-accent-soft: var(--wit-accent-soft);
   --color-accent-foreground: var(--wit-accent-foreground);
-  /* Teks/ikon merek di atas permukaan: forest di terang, lime di gelap (lime tak terbaca di latar terang). */
+  /* Teks/ikon merek di atas permukaan: hitam di terang, oranye di gelap (oranye tak terbaca di latar terang). */
   --color-brand-text: var(--wit-brand-text);
   --color-highlight: var(--brand-primary);
   --color-info: var(--wit-info);
@@ -208,9 +209,9 @@
 
 :root {
   /* Brand inputs — overridden at runtime by ThemeProvider. */
-  --brand-primary: #daff59;
-  --brand-secondary: #00281a;
-  --primary-foreground: #00281a;
+  --brand-primary: #e08605;
+  --brand-secondary: #131313;
+  --primary-foreground: #131313;
 
   /* Derived brand scales (perceptual mix in OKLCH). */
   --primary-50: color-mix(in oklch, var(--brand-primary) 8%, white);
@@ -229,15 +230,15 @@
   --brand-secondary-500: var(--brand-secondary);
   --brand-secondary-600: color-mix(in oklch, var(--brand-secondary) 88%, black);
 
-  /* Token merek. Kontras (WCAG 2.x): forest di lime 14.0, muted di beige 4.75,
-     muted di mint 5.5, on-ink-muted di ink 9.6, lime di ink 15.5, info di
+  /* Token merek. Kontras (WCAG 2.x): ink di oranye 6.7, muted di putih 5.7,
+     muted di paper 5.4, on-ink-muted di ink 9.9, oranye di ink 6.7, info di
      info-soft 10.0, success 4.5, warning 4.9, danger 5.4 pada tint masing-masing. */
   --wit-accent-strong: var(--brand-primary);
   --wit-accent-dark: color-mix(in oklch, var(--brand-primary) 88%, black);
-  --wit-accent-soft: #eeffb1;
-  --wit-accent-foreground: #00281a;
-  --wit-brand-text: #00281a;
-  --wit-info: #203b32;
+  --wit-accent-soft: #fcebd2;
+  --wit-accent-foreground: #131313;
+  --wit-brand-text: #131313;
+  --wit-info: #232323;
   --wit-info-soft: #e3ece6;
   --wit-success: #3f7a12;
   --wit-success-soft: #e6f2d8;
@@ -245,34 +246,34 @@
   --wit-warning-soft: #f7ecc8;
   --wit-danger: #b3262c;
   --wit-danger-soft: #fbe5e5;
-  --wit-ink: #131a1c;
-  --wit-ink-2: #1c261b;
-  --wit-ink-3: #203b32;
-  --wit-on-ink-muted: #b9c2b4;
+  --wit-ink: #131313;
+  --wit-ink-2: #1c1c1c;
+  --wit-ink-3: #232323;
+  --wit-on-ink-muted: #bdbdbd;
   --wit-surface: #ffffff;
-  --wit-surface-2: #f7f9f7;
-  --wit-body: #2a332e;
+  --wit-surface-2: #f9f8f4;
+  --wit-body: #2b2b2b;
   --wit-silver: #b9b0a2;
   --wit-chart-muted: #d4cbbb;
 
   /* Semantic — light (shadcn). */
   --background: #ffffff;
-  --foreground: #131a1c;
+  --foreground: #131313;
   --card: #ffffff;
-  --card-foreground: #131a1c;
+  --card-foreground: #131313;
   --popover: #ffffff;
-  --popover-foreground: #131a1c;
+  --popover-foreground: #131313;
   --primary: var(--wit-accent-strong);
-  --secondary: #f7f9f7;
-  --secondary-foreground: #131a1c;
-  --muted: #f7f9f7;
-  --muted-foreground: #5f6b62;
+  --secondary: #f9f8f4;
+  --secondary-foreground: #131313;
+  --muted: #f9f8f4;
+  --muted-foreground: #666666;
   --destructive: #b3262c;
   --success: #3f7a12;
   --warning: #835f00;
   --border: #e3dbcc;
   --input: #e3dbcc;
-  --ring: #203b32;
+  --ring: #232323;
 
   /* Legacy glass tokens: kartu WIT tidak memakai kaca, tapi beberapa modul
      (NüHabit OS desktop) masih membacanya. */
@@ -284,13 +285,13 @@
   --glass-highlight: 0 0 #0000;
 
   /* Chrome — overridden by company appearance. */
-  --sidebar-background: #131a1c;
-  --sidebar-foreground: #fdfff2;
-  --sidebar-active-background: #daff59;
-  --sidebar-active-foreground: #00281a;
+  --sidebar-background: #131313;
+  --sidebar-foreground: #fffdf8;
+  --sidebar-active-background: #e08605;
+  --sidebar-active-foreground: #131313;
   --sidebar-border: transparent;
   --navbar-background: transparent;
-  --navbar-foreground: #131a1c;
+  --navbar-foreground: #131313;
   --navbar-border: transparent;
   --font-sans-stack: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-size-base: 16px;
@@ -315,24 +316,24 @@
 /* !important: ThemeProvider writes the Appearance colours inline on <html>,
    and inline values would otherwise keep light surfaces in dark mode. */
 [data-theme="dark"] {
-  --wit-brand-text: #daff59;
-  --background: #0d1213 !important;
-  --foreground: #eef1ea !important;
-  --card: #172019 !important;
-  --card-foreground: #eef1ea !important;
-  --popover: #172019;
-  --popover-foreground: #eef1ea;
-  --secondary: #1f2a24;
-  --secondary-foreground: #eef1ea;
-  --muted: #1f2a24;
-  --muted-foreground: #a4ada6;
-  --border: #2a3530 !important;
-  --input: #33403a !important;
+  --wit-brand-text: #e08605;
+  --background: #0d0d0d !important;
+  --foreground: #f2f0ea !important;
+  --card: #171717 !important;
+  --card-foreground: #f2f0ea !important;
+  --popover: #171717;
+  --popover-foreground: #f2f0ea;
+  --secondary: #202020;
+  --secondary-foreground: #f2f0ea;
+  --muted: #202020;
+  --muted-foreground: #a6a6a6;
+  --border: #2b2b2b !important;
+  --input: #3a3a3a !important;
 
-  --wit-surface: #0d1213;
-  --wit-surface-2: #1f2a24;
-  --wit-body: #d6dbd2;
-  --wit-accent-soft: #2c3a12;
+  --wit-surface: #0d0d0d;
+  --wit-surface-2: #202020;
+  --wit-body: #d9d9d9;
+  --wit-accent-soft: #3a2604;
   --wit-info: #a8d5bd;
   --wit-info-soft: #16261f;
   --wit-success: #abde67;
@@ -341,9 +342,9 @@
   --wit-warning-soft: #2e2208;
   --wit-danger: #f28b8f;
   --wit-danger-soft: #331415;
-  --wit-ink: #070b0b;
+  --wit-ink: #0a0a0a;
 
-  --glass-bg: #172019;
+  --glass-bg: #171717;
   --surface-subtle: rgba(255, 255, 255, 0.06);
   --surface-hover: rgba(255, 255, 255, 0.1);
 }
@@ -351,24 +352,24 @@
 /* Auto mode follows the OS when nothing explicit is chosen. */
 @media (prefers-color-scheme: dark) {
   [data-theme="auto"] {
-    --wit-brand-text: #daff59;
-    --background: #0d1213 !important;
-    --foreground: #eef1ea !important;
-    --card: #172019 !important;
-    --card-foreground: #eef1ea !important;
-    --popover: #172019;
-    --popover-foreground: #eef1ea;
-    --secondary: #1f2a24;
-    --secondary-foreground: #eef1ea;
-    --muted: #1f2a24;
-    --muted-foreground: #a4ada6;
-    --border: #2a3530 !important;
-    --input: #33403a !important;
+    --wit-brand-text: #e08605;
+    --background: #0d0d0d !important;
+    --foreground: #f2f0ea !important;
+    --card: #171717 !important;
+    --card-foreground: #f2f0ea !important;
+    --popover: #171717;
+    --popover-foreground: #f2f0ea;
+    --secondary: #202020;
+    --secondary-foreground: #f2f0ea;
+    --muted: #202020;
+    --muted-foreground: #a6a6a6;
+    --border: #2b2b2b !important;
+    --input: #3a3a3a !important;
 
-    --wit-surface: #0d1213;
-    --wit-surface-2: #1f2a24;
-    --wit-body: #d6dbd2;
-    --wit-accent-soft: #2c3a12;
+    --wit-surface: #0d0d0d;
+    --wit-surface-2: #202020;
+    --wit-body: #d9d9d9;
+    --wit-accent-soft: #3a2604;
     --wit-info: #a8d5bd;
     --wit-info-soft: #16261f;
     --wit-success: #abde67;
@@ -377,9 +378,9 @@
     --wit-warning-soft: #2e2208;
     --wit-danger: #f28b8f;
     --wit-danger-soft: #331415;
-    --wit-ink: #070b0b;
+    --wit-ink: #0a0a0a;
 
-    --glass-bg: #172019;
+    --glass-bg: #171717;
     --surface-subtle: rgba(255, 255, 255, 0.06);
     --surface-hover: rgba(255, 255, 255, 0.1);
   }
@@ -412,8 +413,8 @@ body {
 }
 
 ::selection {
-  background: #daff59;
-  color: #00281a;
+  background: #e08605;
+  color: #131313;
 }
 
 /* Judul memakai Outfit (brand guideline: Title), isi Manrope. */
@@ -722,7 +723,7 @@ body {
   padding-inline: 0.75rem !important;
   font-size: 0.875rem !important;
   font-weight: 500 !important;
-  /* Lime text fails contrast on light surfaces: forest in light, lime in dark. */
+  /* Orange text fails contrast on light surfaces: black in light, orange in dark. */
   color: var(--wit-brand-text) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
 }
@@ -805,8 +806,8 @@ select:focus-visible,
 [data-slot="select-trigger"]:focus-visible,
 [data-slot="textarea"]:focus,
 [data-slot="textarea"]:focus-visible {
-  border-color: #203b32 !important;
-  box-shadow: 0 0 0 3px rgb(32 59 50 / 0.18) !important;
+  border-color: #232323 !important;
+  box-shadow: 0 0 0 3px rgb(35 35 35 / 0.18) !important;
   outline: none !important;
 }
 
@@ -1515,21 +1516,21 @@ hr {
     [class^="bg-fuchsia-100/"],
     [class*=" bg-fuchsia-100/"]
   ) {
-    background-color: color-mix(in oklch, #4d8a1c 14%, transparent) !important;
-    border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important;
+    background-color: color-mix(in oklch, #a35f00 14%, transparent) !important;
+    border-color: color-mix(in oklch, #a35f00 30%, transparent) !important;
   }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .hover\:bg-fuchsia-50:hover,
     [class*="hover:bg-fuchsia-50/"]:hover,
     .hover\:bg-fuchsia-100:hover,
     [class*="hover:bg-fuchsia-100/"]:hover
-  ) { background-color: color-mix(in oklch, #4d8a1c 22%, transparent) !important; }
+  ) { background-color: color-mix(in oklch, #a35f00 22%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .text-fuchsia-600,
     .text-fuchsia-700,
     .text-fuchsia-800,
     .text-fuchsia-900
-  ) { color: color-mix(in oklch, #4d8a1c 42%, white) !important; }
+  ) { color: color-mix(in oklch, #a35f00 42%, white) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .border-fuchsia-100,
     [class*=" border-fuchsia-100/"],
@@ -1537,7 +1538,7 @@ hr {
     [class*=" border-fuchsia-200/"],
     .border-fuchsia-300,
     [class*=" border-fuchsia-300/"]
-  ) { border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+  ) { border-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .bg-pink-50,
     [class^="bg-pink-50/"],
@@ -1546,21 +1547,21 @@ hr {
     [class^="bg-pink-100/"],
     [class*=" bg-pink-100/"]
   ) {
-    background-color: color-mix(in oklch, #abde67 14%, transparent) !important;
-    border-color: color-mix(in oklch, #abde67 30%, transparent) !important;
+    background-color: color-mix(in oklch, #f09a1c 14%, transparent) !important;
+    border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important;
   }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .hover\:bg-pink-50:hover,
     [class*="hover:bg-pink-50/"]:hover,
     .hover\:bg-pink-100:hover,
     [class*="hover:bg-pink-100/"]:hover
-  ) { background-color: color-mix(in oklch, #abde67 22%, transparent) !important; }
+  ) { background-color: color-mix(in oklch, #f09a1c 22%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .text-pink-600,
     .text-pink-700,
     .text-pink-800,
     .text-pink-900
-  ) { color: color-mix(in oklch, #abde67 42%, white) !important; }
+  ) { color: color-mix(in oklch, #f09a1c 42%, white) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .border-pink-100,
     [class*=" border-pink-100/"],
@@ -1568,7 +1569,7 @@ hr {
     [class*=" border-pink-200/"],
     .border-pink-300,
     [class*=" border-pink-300/"]
-  ) { border-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+  ) { border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .bg-rose-50,
     [class^="bg-rose-50/"],
@@ -1688,17 +1689,17 @@ hr {
     .from-pink-50,
     .from-pink-100,
     .from-pink-200
-  ) { --tw-gradient-from: color-mix(in oklch, #abde67 14%, transparent) !important; }
+  ) { --tw-gradient-from: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .via-pink-50,
     .via-pink-100,
     .via-pink-200
-  ) { --tw-gradient-via: color-mix(in oklch, #abde67 14%, transparent) !important; }
+  ) { --tw-gradient-via: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .to-pink-50,
     .to-pink-100,
     .to-pink-200
-  ) { --tw-gradient-to: color-mix(in oklch, #abde67 14%, transparent) !important; }
+  ) { --tw-gradient-to: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .from-amber-50,
     .from-amber-100,
@@ -1996,25 +1997,25 @@ hr {
     .divide-fuchsia-100,
     .divide-fuchsia-200,
     .divide-fuchsia-300
-  ) > :not(:last-child) { border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+  ) > :not(:last-child) { border-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .ring-fuchsia-50,
     .ring-fuchsia-100,
     .ring-fuchsia-200,
     .ring-fuchsia-300
-  ) { --tw-ring-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+  ) { --tw-ring-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .divide-pink-50,
     .divide-pink-100,
     .divide-pink-200,
     .divide-pink-300
-  ) > :not(:last-child) { border-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+  ) > :not(:last-child) { border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .ring-pink-50,
     .ring-pink-100,
     .ring-pink-200,
     .ring-pink-300
-  ) { --tw-ring-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+  ) { --tw-ring-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
   [data-theme="auto"] .arkiv-dashboard-theme :is(
     .divide-rose-50,
     .divide-rose-100,
@@ -2497,21 +2498,21 @@ hr {
   [class^="bg-fuchsia-100/"],
   [class*=" bg-fuchsia-100/"]
 ) {
-  background-color: color-mix(in oklch, #4d8a1c 14%, transparent) !important;
-  border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important;
+  background-color: color-mix(in oklch, #a35f00 14%, transparent) !important;
+  border-color: color-mix(in oklch, #a35f00 30%, transparent) !important;
 }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .hover\:bg-fuchsia-50:hover,
   [class*="hover:bg-fuchsia-50/"]:hover,
   .hover\:bg-fuchsia-100:hover,
   [class*="hover:bg-fuchsia-100/"]:hover
-) { background-color: color-mix(in oklch, #4d8a1c 22%, transparent) !important; }
+) { background-color: color-mix(in oklch, #a35f00 22%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .text-fuchsia-600,
   .text-fuchsia-700,
   .text-fuchsia-800,
   .text-fuchsia-900
-) { color: color-mix(in oklch, #4d8a1c 42%, white) !important; }
+) { color: color-mix(in oklch, #a35f00 42%, white) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .border-fuchsia-100,
   [class*=" border-fuchsia-100/"],
@@ -2519,7 +2520,7 @@ hr {
   [class*=" border-fuchsia-200/"],
   .border-fuchsia-300,
   [class*=" border-fuchsia-300/"]
-) { border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+) { border-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .bg-pink-50,
   [class^="bg-pink-50/"],
@@ -2528,21 +2529,21 @@ hr {
   [class^="bg-pink-100/"],
   [class*=" bg-pink-100/"]
 ) {
-  background-color: color-mix(in oklch, #abde67 14%, transparent) !important;
-  border-color: color-mix(in oklch, #abde67 30%, transparent) !important;
+  background-color: color-mix(in oklch, #f09a1c 14%, transparent) !important;
+  border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important;
 }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .hover\:bg-pink-50:hover,
   [class*="hover:bg-pink-50/"]:hover,
   .hover\:bg-pink-100:hover,
   [class*="hover:bg-pink-100/"]:hover
-) { background-color: color-mix(in oklch, #abde67 22%, transparent) !important; }
+) { background-color: color-mix(in oklch, #f09a1c 22%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .text-pink-600,
   .text-pink-700,
   .text-pink-800,
   .text-pink-900
-) { color: color-mix(in oklch, #abde67 42%, white) !important; }
+) { color: color-mix(in oklch, #f09a1c 42%, white) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .border-pink-100,
   [class*=" border-pink-100/"],
@@ -2550,7 +2551,7 @@ hr {
   [class*=" border-pink-200/"],
   .border-pink-300,
   [class*=" border-pink-300/"]
-) { border-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+) { border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .bg-rose-50,
   [class^="bg-rose-50/"],
@@ -2670,17 +2671,17 @@ hr {
   .from-pink-50,
   .from-pink-100,
   .from-pink-200
-) { --tw-gradient-from: color-mix(in oklch, #abde67 14%, transparent) !important; }
+) { --tw-gradient-from: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .via-pink-50,
   .via-pink-100,
   .via-pink-200
-) { --tw-gradient-via: color-mix(in oklch, #abde67 14%, transparent) !important; }
+) { --tw-gradient-via: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .to-pink-50,
   .to-pink-100,
   .to-pink-200
-) { --tw-gradient-to: color-mix(in oklch, #abde67 14%, transparent) !important; }
+) { --tw-gradient-to: color-mix(in oklch, #f09a1c 14%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .from-amber-50,
   .from-amber-100,
@@ -2978,25 +2979,25 @@ hr {
   .divide-fuchsia-100,
   .divide-fuchsia-200,
   .divide-fuchsia-300
-) > :not(:last-child) { border-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+) > :not(:last-child) { border-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .ring-fuchsia-50,
   .ring-fuchsia-100,
   .ring-fuchsia-200,
   .ring-fuchsia-300
-) { --tw-ring-color: color-mix(in oklch, #4d8a1c 30%, transparent) !important; }
+) { --tw-ring-color: color-mix(in oklch, #a35f00 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .divide-pink-50,
   .divide-pink-100,
   .divide-pink-200,
   .divide-pink-300
-) > :not(:last-child) { border-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+) > :not(:last-child) { border-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .ring-pink-50,
   .ring-pink-100,
   .ring-pink-200,
   .ring-pink-300
-) { --tw-ring-color: color-mix(in oklch, #abde67 30%, transparent) !important; }
+) { --tw-ring-color: color-mix(in oklch, #f09a1c 30%, transparent) !important; }
 [data-theme="dark"] .arkiv-dashboard-theme :is(
   .divide-rose-50,
   .divide-rose-100,

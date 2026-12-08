@@ -82,7 +82,7 @@ export function Dock({
         onClick={onToggleLaunchpad}
         className={`group relative grid size-10 shrink-0 place-items-center rounded-xl bg-forest shadow-lg ring-1 transition duration-200 hover:-translate-y-1 sm:size-12 sm:rounded-2xl ${launchpadOpen ? "ring-accent" : "ring-white/10 hover:ring-accent/60"}`}
       >
-        <Image src="/brand/mark-lime.png" alt="" width={28} height={28} className="w-6 transition group-hover:scale-110 sm:w-7" />
+        <Image src="/brand/mark-n-white.png" alt="" width={164} height={157} className="h-4 w-auto transition group-hover:scale-110 sm:h-5" />
         <DockTooltip label="Applications" />
       </button>
       <DockButton {...assistant} />

@@ -19,10 +19,10 @@ interface TrendChartProps {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  "Bahan Kering": "#00281a",
-  "Bahan Basah": "#203b32",
+  "Bahan Kering": "#131313",
+  "Bahan Basah": "#232323",
   "Kemasan": "#c9a227",
-  "Subkon": "#daff59",
+  "Subkon": "#e08605",
 };
 
 function CustomTooltip({ active, payload, label }: {
@@ -57,9 +57,9 @@ export function TrendChart({ data }: TrendChartProps) {
         <ResponsiveContainer width="100%" height={260}>
           <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e3dbcc" />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#203b32" }} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#232323" }} />
             <YAxis
-              tick={{ fontSize: 10, fill: "#203b32" }}
+              tick={{ fontSize: 10, fill: "#232323" }}
               tickFormatter={(v) => `Rp ${(v / 1_000_000).toFixed(0)}jt`}
               width={70}
             />
@@ -70,7 +70,7 @@ export function TrendChart({ data }: TrendChartProps) {
                 key={cat}
                 type="monotone"
                 dataKey={cat}
-                stroke={CATEGORY_COLORS[cat] ?? "#1c261b"}
+                stroke={CATEGORY_COLORS[cat] ?? "#1c1c1c"}
                 strokeWidth={2}
                 dot={{ r: 3 }}
                 activeDot={{ r: 5 }}

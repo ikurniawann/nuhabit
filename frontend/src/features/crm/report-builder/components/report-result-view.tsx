@@ -8,7 +8,7 @@ import { formatNumber, formatRupiah, formatRupiahCompact } from "@/lib/format";
 import type { ChartType, ReportResult } from "../types";
 import { ScrollRegion } from "@/components/ui/scroll-region";
 
-const PALETTE = ["#00281a", "#203b32", "#1c261b", "#c9a227", "#abde67", "#daff59", "#eeffb1", "#f3ece2"];
+const PALETTE = ["#131313", "#232323", "#1c1c1c", "#c9a227", "#f09a1c", "#e08605", "#fcebd2", "#f5f2e8"];
 
 function labelOf(result: ReportResult, row: Record<string, unknown>): string {
   const col = result.columns.find((c) => !c.isAggregate);

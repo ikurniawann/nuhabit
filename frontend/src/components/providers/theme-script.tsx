@@ -14,7 +14,7 @@ var mode=s&&['light','dark','auto'].indexOf(s.mode)>=0?s.mode:'light';
 root.setAttribute('data-theme',mode);
 function lum(hex){hex=String(hex).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255;function c(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}r=c(r);g=c(g);b=c(b);return 0.2126*r+0.7152*g+0.0722*b}
 function ratio(a,b){var L1=lum(a),L2=lum(b);var hi=Math.max(L1,L2),lo=Math.min(L1,L2);return(hi+0.05)/(lo+0.05)}
-function fgOf(p){if(ratio('#ffffff',p)>=ratio('#000000',p))return '#ffffff';return ratio('#00281a',p)>=4.5?'#00281a':'#000000'}
+function fgOf(p){if(ratio('#ffffff',p)>=ratio('#000000',p))return '#ffffff';return ratio('#131313',p)>=4.5?'#131313':'#000000'}
 var a=null;
 try{a=JSON.parse(localStorage.getItem('${APPEARANCE_STORAGE_KEY}')||'null')}catch(e){}
 var b=${JSON.stringify(DEFAULT_APPEARANCE.base)};

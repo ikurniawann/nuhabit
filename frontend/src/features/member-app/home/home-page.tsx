@@ -330,7 +330,7 @@ export function HomePage() {
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={asset("/brand/wordmark-black.png")}
+        src={asset("/brand/wordmark-nuhabit-black.png")}
         alt=""
         aria-hidden
         className="mx-auto mb-2 h-7 w-auto opacity-[0.08]"

@@ -6,7 +6,7 @@ import { ApexChart } from "@/features/pos/reports/components/apex-chart";
 import type { AccountingDashboard } from "../types";
 import { formatLedgerAmount } from "@/lib/accounting/format";
 
-const FALLBACK_PRIMARY = "#00281a";
+const FALLBACK_PRIMARY = "#131313";
 
 const noSubscribe = () => () => {};
 
@@ -76,7 +76,7 @@ export function BalanceCompositionChart({
     () => ({
       ...baseOptions,
       chart: { ...baseOptions.chart, type: "donut" },
-      colors: [brandPrimary, "#203b32", "#abde67"],
+      colors: [brandPrimary, "#232323", "#f09a1c"],
       labels: filtered.map((r) => r.name),
       stroke: { width: 2, colors: ["#fff"] },
       plotOptions: {
@@ -145,7 +145,7 @@ export function PnlBreakdownChart({
   const brandPrimary = useBrandPrimary();
 
   const colors = useMemo(
-    () => [brandPrimary, "#c9a227", "#1c261b", "#abde67", "#203b32"],
+    () => [brandPrimary, "#c9a227", "#1c1c1c", "#f09a1c", "#232323"],
     [brandPrimary],
   );
 
@@ -211,7 +211,7 @@ export function MonthlyTrendChart({
     () => ({
       ...baseOptions,
       chart: { ...baseOptions.chart, type: "area" },
-      colors: [brandPrimary, "#1c261b", "#abde67"],
+      colors: [brandPrimary, "#1c1c1c", "#f09a1c"],
       stroke: { curve: "smooth", width: 2.5 },
       fill: {
         type: "gradient",
@@ -273,7 +273,7 @@ export function CashFlowChart({
   const brandPrimary = useBrandPrimary();
 
   const colors = useMemo(
-    () => [brandPrimary, "#203b32", "#daff59"],
+    () => [brandPrimary, "#232323", "#e08605"],
     [brandPrimary],
   );
 

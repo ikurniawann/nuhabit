@@ -107,8 +107,8 @@ function Shell({ children }: { children: ReactNode }) {
         {/* Wordmark hitam di atas latar beige. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={asset("/brand/wordmark-black.png")}
-          alt="NüHabit"
+          src={asset("/brand/wordmark-nuhabit-black.png")}
+          alt="NUHABIT"
           className="pointer-events-none absolute top-[max(env(safe-area-inset-top),1.1rem)] left-1/2 h-[18px] w-auto -translate-x-1/2 translate-y-[11px]"
         />
         <Link href={m("/notifications")} className={`relative ${ROUND_BUTTON}`} aria-label={t("Notifications")}>

@@ -56,14 +56,14 @@ type AppearanceFont struct {
 var DefaultAppearance = Appearance{
 	PresetID: "nuhabit",
 	Base: AppearanceBase{
-		Background: "#fdfff2", Foreground: "#131a1c", Card: "#fdfff2", Primary: "#daff59", Secondary: "#00281a",
-		Destructive: "#b3262c", Border: "#e3dbcc", Input: "#e3dbcc", Ring: "#203b32",
+		Background: "#fffdf8", Foreground: "#131313", Card: "#fffdf8", Primary: "#e08605", Secondary: "#131313",
+		Destructive: "#b3262c", Border: "#e3dbcc", Input: "#e3dbcc", Ring: "#232323",
 	},
 	Sidebar: AppearanceSidebar{
-		Background: "#131a1c", Foreground: "#fdfff2", ActiveBackground: "#daff59", ActiveForeground: "#00281a",
-		Border: "#131a1c",
+		Background: "#131313", Foreground: "#fffdf8", ActiveBackground: "#e08605", ActiveForeground: "#131313",
+		Border: "#131313",
 	},
-	Navbar: AppearanceNavbar{Background: "#f3ece2", Foreground: "#131a1c", Border: "#e3dbcc"},
+	Navbar: AppearanceNavbar{Background: "#f5f2e8", Foreground: "#131313", Border: "#e3dbcc"},
 	Font:   AppearanceFont{Family: "manrope", Size: 16},
 }
 

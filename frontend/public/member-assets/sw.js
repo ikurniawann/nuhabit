@@ -11,7 +11,7 @@
  * Push: payload JSON {title, body, url, tag} dari src/lib/member-portal/push.ts.
  * Mode dev (?dev=1): hanya push, tanpa cache.
  */
-const VERSION = 'nuhabit-member-v1';
+const VERSION = 'nuhabit-member-v2';
 // Didaftarkan dengan ?dev=1 saat `next dev`: tanpa cache supaya kode baru langsung terpakai.
 const DEV = new URL(self.location.href).searchParams.has('dev');
 const CACHE_STATIC = `${VERSION}-static`;
@@ -20,7 +20,7 @@ const OFFLINE_URL = '/member-assets/offline.html';
 const PRECACHE = [
   OFFLINE_URL,
   '/member-assets/manifest.webmanifest',
-  '/member-assets/brand/wordmark-black.png',
+  '/member-assets/brand/wordmark-nuhabit-black.png',
   '/member-assets/icons/icon-192.png',
   '/member-assets/icons/icon-512.png',
 ];

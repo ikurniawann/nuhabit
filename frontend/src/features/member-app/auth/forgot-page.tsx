@@ -83,7 +83,7 @@ function ForgotFlow({ otpEnabled, channel }: { otpEnabled: boolean; channel: Otp
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-6 py-8">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/brand/wordmark-black.png")} alt="NüHabit" className="mb-5 h-6 w-auto" />
+          <img src={asset("/brand/wordmark-nuhabit-black.png")} alt="NUHABIT" className="mb-5 h-6 w-auto" />
           <h1 className="nh-display text-3xl font-black">
             {phase.kind === "front_desk" ? t("Ask the front desk") : t("Reset your password")}
           </h1>

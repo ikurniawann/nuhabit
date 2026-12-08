@@ -121,7 +121,7 @@ function LoginContent() {
 
           <div className="flex items-start justify-between gap-4">
             <Image priority
-              src="/brand/wordmark-white.png" width={1200} height={165}
+              src="/brand/wordmark-nuhabit-white.png" width={1200} height={157}
               alt={brandName()}
               draggable={false}
               className="h-auto w-44 select-none lg:w-56"
@@ -147,7 +147,7 @@ function LoginContent() {
         <section className="flex items-center justify-center py-4">
           <div className="w-full max-w-md rounded-card bg-card p-6 shadow-card sm:p-8">
             <Image priority
-              src="/brand/wordmark-black.png" width={1200} height={165}
+              src="/brand/wordmark-nuhabit-black.png" width={1200} height={157}
               alt={brandName()}
               draggable={false}
               className="block h-auto w-36 select-none"

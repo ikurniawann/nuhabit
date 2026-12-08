@@ -1,8 +1,8 @@
 # Frontend conventions (WIT layout, NüHabit brand)
 
-The back office (`/dashboard/*`) uses the WIT layout dressed in the NüHabit Brand Guideline 2026: a white canvas and cards, Deep Forest Green (`#00281a`) for emphasis, and Pale Lime (`#daff59`) for the single most important thing on screen. White Beige and Mint Cream remain in the approved palette but are not page backgrounds. Controls are pills. All headings use Outfit; body text and codes use Manrope.
+The back office (`/dashboard/*`) uses the WIT layout dressed in the Website 2026 look of the public landing page: a white canvas and cards, Night (`#131313`) for emphasis, and Orange (`#e08605`) for the single most important thing on screen. Paper (`#f5f2e8`) is a soft panel tone, not a page background. Controls are pills. All headings use Outfit; body text and codes use Manrope.
 
-The approved palette is White Beige `#f3ece2`, Deep Forest Green `#00281a`, Pale Lime `#daff59`, Dark Jungle `#1c261b`, Everglade `#203b32`, Lettuce `#abde67`, Lemon Lime `#eeffb1`, Mint Cream `#fdfff2`, and Golden Ochre `#c9a227`. Interface canvases and cards are white throughout the site, shop, member app, and back office. Legacy beige and cream surface classes also resolve to white. Use the named tokens in `globals.css` for brand accents. Neutral and semantic status shades may be derived from these colors when contrast or state clarity requires them.
+The approved palette is Night `#131313`, Panel `#232323`, Paper `#f5f2e8`, Orange `#e08605`, Light Orange `#f09a1c`, Orange Tint `#fcebd2`, Dark Orange `#a35f00` (the only orange allowed as text on white), and Golden Ochre `#c9a227`. The token names `forest` and `lime` predate this palette; `forest` now resolves to Night and `lime` to Orange. Interface canvases and cards are white throughout the site, shop, member app, and back office. Legacy beige and cream surface classes also resolve to white. Use the named tokens in `globals.css` for brand accents. Neutral and semantic status shades may be derived from these colors when contrast or state clarity requires them.
 
 ## Reference pages
 
@@ -11,7 +11,7 @@ Copy these when you build or restyle a page.
 | Page | Route | Shows |
 |---|---|---|
 | Executive dashboard | `/dashboard` | `PageHeader`, the "Perlu keputusan" attention card, the ink hero, the accent card, `StatCard`, a column chart with one accent bar, ranked rows |
-| Sign-in | `/login` | split layout: ink hero with the brand pattern, white wordmark and the brand line, mint cream form card, title ending in a forest period |
+| Sign-in | `/login` | split layout: ink hero with the brand pattern, white wordmark and the brand line, white form card, title ending in a Night period |
 | Employees | `/dashboard/employees` | an untouched list page that inherits the style through the tokens and the kit |
 
 ## Shell
@@ -27,18 +27,18 @@ Links that may cross the POS layout boundary use `NavLink` / `useNavigate` from 
 
 ## Tokens
 
-All tokens live in `src/app/globals.css`. The accent follows the fixed NüHabit `--brand-primary` (`#daff59`). Appearance retains the base font-size control; stored company colors and old presets are normalized to the guideline palette.
+All tokens live in `src/app/globals.css`. The accent follows the fixed NüHabit `--brand-primary` (`#e08605`). Appearance retains the base font-size control; stored company colors and old presets are normalized to the guideline palette.
 
 | Class | Use |
 |---|---|
 | `bg-surface`, `bg-surface-2` | canvas, nested soft panel |
 | `bg-card` + `shadow-card` + `rounded-card` | cards |
 | `bg-ink`, `text-on-ink`, `text-on-ink-muted` | rail, hero card, active pill, tooltip |
-| `bg-accent` + `text-accent-foreground` | the one highlight: a lime fill always carries forest text or icons |
-| `bg-accent-strong` | the same lime behind small text (primary button, count badge) |
-| `bg-accent-soft` | urgent tiles (lemon lime `#eeffb1`) |
+| `bg-accent` + `text-accent-foreground` | the one highlight: an orange fill always carries Night text or icons |
+| `bg-accent-strong` | the same orange behind small text (primary button, count badge) |
+| `bg-accent-soft` | urgent tiles (orange tint `#fcebd2`) |
 | `text-forest`, `bg-forest`, `ring-forest` | accent marks on light surfaces: links, the title period, chart highlight bars, focus rings |
-| `text-accent` | lime text or icons on ink only |
+| `text-accent` | orange text or icons on ink only |
 | `success`, `warning`, `info`, `danger` (+ `-soft`) | status tints; solid colour only on dots and bars |
 | `text-muted-foreground` | secondary text |
 | `text-body`, `text-silver` | paragraph text, timestamps and disabled marks |
@@ -46,17 +46,17 @@ All tokens live in `src/app/globals.css`. The accent follows the fixed NüHabit 
 
 Naming differs from the skill in one place: shadcn's `muted` stays a background (`bg-muted`), so secondary text uses `text-muted-foreground`.
 
-`globals.css` also maps the Tailwind `gray-*`, `slate-*`, `zinc-*` and `neutral-*` palettes onto the WIT neutral ladder, and `pink-*` onto white through lime to forest (50 and 100 are white, 300 is lime, 700 is forest). Existing pages that spell those classes out follow the style without edits. Use the semantic tokens above in new code.
+`globals.css` also maps the Tailwind `gray-*`, `slate-*`, `zinc-*` and `neutral-*` palettes onto the WIT neutral ladder, and `pink-*` onto white through orange to Night (50 and 100 are white, 300 is orange, 700 is Night). Existing pages that spell those classes out follow the style without edits. Use the semantic tokens above in new code.
 
-Contrast (WCAG 2.x, brand `#daff59`): forest on lime 14.0, lime on ink 15.5, `muted-foreground` on surface 4.75, `on-ink-muted` on ink 9.6, every status colour on its `-soft` tint 4.5 or more. Lime on beige measures 1.03, so lime never appears as text or an icon on a light surface; use `text-forest` there.
+Contrast (WCAG 2.x, brand `#e08605`): Night on orange 6.7, orange on ink 6.7, `muted-foreground` on surface 5.7, `on-ink-muted` on ink 9.9, every status colour on its `-soft` tint 4.5 or more. Orange on white measures 2.8, so orange never appears as text or an icon on a light surface; use `text-forest` (Night) or Dark Orange there.
 
-Logos live in `public/brand/` (dashboard and public pages) and `public/member-assets/brand/` (member portal, which only serves `/member-assets/`): `wordmark-black` on light, `wordmark-white` on ink, `mark-lime` for square slots on ink.
+Logos live in `public/brand/` (dashboard and public pages) and `public/member-assets/brand/` (member portal, which only serves `/member-assets/`): `wordmark-nuhabit-black` on light, `wordmark-nuhabit-white` on ink, `mark-n-white` (the "N") for square slots on ink.
 
 ## Kit
 
 | Component | File | Notes |
 |---|---|---|
-| `Button` | `ui/button.tsx` | pill; variants `default`/`primary` (lime with forest text), `ink`, `outline`, `secondary`/`soft`, `card`, `ghost`, `onInk`, `destructive`, `link` |
+| `Button` | `ui/button.tsx` | pill; variants `default`/`primary` (orange with Night text), `ink`, `outline`, `secondary`/`soft`, `card`, `ghost`, `onInk`, `destructive`, `link` |
 | `Card` | `ui/card.tsx` | variants `default`, `ink` (draws its own accent blob; never add a second), `accent` (the one urgent metric), `soft` |
 | `Badge` | `ui/badge.tsx` | variants include `accent`, `ink`, `success`, `warning`, `info`, `muted` |
 | `CountBadge` | `ui/count-badge.tsx` | nav and tab counters, hidden at 0, caps at 99+ |

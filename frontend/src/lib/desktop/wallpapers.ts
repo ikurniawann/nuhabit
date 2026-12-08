@@ -28,9 +28,9 @@ export interface WallpaperItem {
  */
 export const BUILTIN_WALLPAPERS: WallpaperItem[] = [
   { id: "arkiv", name: brandName(), src: "/brand/wallpaper.webp" },
-  { id: "pink", name: "Deep Forest", src: "linear-gradient(135deg,#00160e,#00281a 45%,#131a1c)" },
-  { id: "midnight", name: "Midnight", src: "linear-gradient(135deg,#0b100f,#131a1c 52%,#1c261b)" },
-  { id: "glass", name: "Everglade", src: "linear-gradient(135deg,#203b32,#131a1c 48%,#00281a)" },
+  { id: "pink", name: "Deep Forest", src: "linear-gradient(135deg,#080808,#131313 45%,#131313)" },
+  { id: "midnight", name: "Midnight", src: "linear-gradient(135deg,#0a0a0a,#131313 52%,#1c1c1c)" },
+  { id: "glass", name: "Everglade", src: "linear-gradient(135deg,#232323,#131313 48%,#131313)" },
 ];
 
 export const DEFAULT_WALLPAPER: WallpaperItem = BUILTIN_WALLPAPERS[0];

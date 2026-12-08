@@ -12,7 +12,7 @@ import (
 
 // DefaultLogoURL is the brand wordmark the letterhead shows until a logo is
 // uploaded (frontend/public/brand).
-const DefaultLogoURL = "/brand/wordmark-black.png"
+const DefaultLogoURL = "/brand/wordmark-nuhabit-black.png"
 
 // Letterhead is the company block quotations and invoices print on top.
 // Optional fields are nil when unset.

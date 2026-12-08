@@ -47,9 +47,9 @@ function Wordmark() {
   return (
     <Link href="/" className="flex shrink-0 items-center" aria-label="NüHabit, go to the home page">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/wordmark-black.png" alt="" className="h-6 w-auto dark:hidden" />
+      <img src="/brand/wordmark-nuhabit-black.png" alt="" className="h-6 w-auto dark:hidden" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/wordmark-white.png" alt="" className="hidden h-6 w-auto dark:block" />
+      <img src="/brand/wordmark-nuhabit-white.png" alt="" className="hidden h-6 w-auto dark:block" />
     </Link>
   );
 }

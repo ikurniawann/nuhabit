@@ -25,8 +25,8 @@ const (
 	pdfText   = "#111827"
 	pdfMuted  = "#6b7280"
 	pdfLine   = "#d1d5db"
-	pdfAccent = "#00281a"
-	pdfLink   = "#203b32"
+	pdfAccent = "#131313"
+	pdfLink   = "#232323"
 	pdfBand   = "#f3f4f6"
 )
 

@@ -63,12 +63,12 @@ export function SupplierPerfChart({ suppliers }: SupplierPerfChartProps) {
             barCategoryGap="30%"
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#e3dbcc" vertical={false} />
-            <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#203b32" }} />
-            <YAxis tick={{ fontSize: 10, fill: "#203b32" }} domain={[0, 100]} />
+            <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#232323" }} />
+            <YAxis tick={{ fontSize: 10, fill: "#232323" }} domain={[0, 100]} />
             <Tooltip content={<CustomTooltip />} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="On-Time Rate" fill="#00281a" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="QC Pass Rate" fill="#abde67" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="On-Time Rate" fill="#131313" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="QC Pass Rate" fill="#f09a1c" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

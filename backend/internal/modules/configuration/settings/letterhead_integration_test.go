@@ -34,15 +34,15 @@ func TestLetterhead(t *testing.T) {
 	expect(t, e.do(nil, "GET", path, nil), 401, unauthorized)
 	expect(t, e.do(&outsider, "GET", path+"?company_id=x", nil), 400, `{"success":false,"error":"company_id tidak valid"}`)
 	expect(t, e.do(&outsider, "GET", path, nil), 200,
-		`{"success":true,"data":{"legal_name":"NüHabit","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-black.png","custom_logo":false}}`)
+		`{"success":true,"data":{"legal_name":"NüHabit","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-nuhabit-black.png","custom_logo":false}}`)
 
 	companyID := e.text(`WITH h AS (INSERT INTO configuration.holdings (name, code) VALUES ('Holding Kop', 'KOP-H') RETURNING id)
 		INSERT INTO configuration.companies (holding_id, name, code) SELECT id, ' PT Sulu Kop ', 'KOP' FROM h RETURNING id::text`)
 	expect(t, e.do(&outsider, "GET", path+"?company_id="+companyID, nil), 200,
-		`{"success":true,"data":{"legal_name":"PT Sulu Kop","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-black.png","custom_logo":false}}`)
+		`{"success":true,"data":{"legal_name":"PT Sulu Kop","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-nuhabit-black.png","custom_logo":false}}`)
 	// An unknown company falls through to the brand.
 	expect(t, e.do(&outsider, "GET", path+"?company_id=00000000-0000-0000-0000-000000000000", nil), 200,
-		`{"success":true,"data":{"legal_name":"NüHabit","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-black.png","custom_logo":false}}`)
+		`{"success":true,"data":{"legal_name":"NüHabit","address":null,"city":null,"email":null,"phone":null,"npwp":null,"website":null,"logo_url":"/brand/wordmark-nuhabit-black.png","custom_logo":false}}`)
 
 	for key, value := range map[string]string{
 		"company_legal_name": "PT NüHabit Indonesia", "company_address": "Jl. Merdeka 1", "company_city": "Bandung",

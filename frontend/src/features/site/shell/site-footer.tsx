@@ -84,9 +84,9 @@ export function SiteFooter({ branches, social }: { branches: BranchSummary[]; so
       <div className="mx-auto grid grid-cols-1 gap-8 px-4 py-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] lg:px-6">
         <div className="space-y-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-black.png" alt="NüHabit" className="h-6 w-auto dark:hidden" />
+          <img src="/brand/wordmark-nuhabit-black.png" alt="NUHABIT" className="h-6 w-auto dark:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/wordmark-white.png" alt="NüHabit" className="hidden h-6 w-auto dark:block" />
+          <img src="/brand/wordmark-nuhabit-white.png" alt="NUHABIT" className="hidden h-6 w-auto dark:block" />
           <p className="max-w-sm text-sm text-body">
             A HYROX gym built around a measurable 8-week program. Training that turns into a habit.
           </p>

@@ -132,7 +132,7 @@ export function CompanyProfileCard() {
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="flex h-16 w-44 items-center justify-center rounded-lg bg-surface-2 p-2">
               <Image
-                src={logoUrl ?? "/brand/wordmark-black.png"}
+                src={logoUrl ?? "/brand/wordmark-nuhabit-black.png"}
                 alt={logoUrl ? "Logo kop dokumen" : "Logo merek (bawaan)"}
                 width={160}
                 height={48}

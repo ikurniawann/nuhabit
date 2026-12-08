@@ -14,9 +14,9 @@ describe("brand.css", () => {
 
   it("carries the NüHabit Brand Guideline 2026 tokens", () => {
     const brand = read("brand.css");
-    expect(brand).toContain("--brand-primary: #daff59;");
-    expect(brand).toContain("--color-forest: #00281a;");
-    expect(brand).toContain("--wit-ink: #131a1c;");
+    expect(brand).toContain("--brand-primary: #e08605;");
+    expect(brand).toContain("--color-forest: #131313;");
+    expect(brand).toContain("--wit-ink: #131313;");
     expect(brand).toContain('--font-display: var(--font-outfit), "Outfit"');
     expect(brand).toContain('--font-sans-stack: var(--font-manrope), "Manrope"');
     expect(brand).toMatch(/\.notch \{\s+clip-path:/);

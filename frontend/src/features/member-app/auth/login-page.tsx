@@ -43,7 +43,8 @@ export function LoginPage() {
           <div className="nh-pattern-brand pointer-events-none absolute inset-0" aria-hidden />
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-white" />
           <div className="absolute inset-x-0 top-0 p-6 pt-[max(env(safe-area-inset-top),1.5rem)]">
-            <div className="nh-logo-lime h-7 w-[204px]" role="img" aria-label="NüHabit" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset("/brand/wordmark-nuhabit-white.png")} alt="NUHABIT" width={1200} height={157} className="h-7 w-auto" />
           </div>
           <div className="absolute inset-x-0 bottom-14 px-6">
             <h1 className="nh-display text-4xl leading-[1.05] text-white drop-shadow-[0_2px_12px_rgb(0_0_0/0.4)]">

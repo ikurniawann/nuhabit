@@ -63,7 +63,7 @@ export function QrPage() {
               cy="32"
               r={R}
               fill="none"
-              stroke="#daff59"
+              stroke="#e08605"
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={CIRC}

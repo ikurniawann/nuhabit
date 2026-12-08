@@ -19,7 +19,7 @@ describe("parseAppearanceTokens", () => {
       base: { primary: "0EA5E9" },
       font: { family: "inter", size: 14 },
     });
-    expect(parsed.base.primary).toBe("#daff59");
+    expect(parsed.base.primary).toBe("#e08605");
     expect(parsed.base.background).toBe(DEFAULT_APPEARANCE.base.background);
     expect(parsed.font).toEqual({ family: "manrope", size: 14 });
   });
@@ -50,9 +50,9 @@ describe("appearanceFromPreset", () => {
   it("keeps the NüHabit palette for a legacy preset", () => {
     const next = appearanceFromPreset("ocean", DEFAULT_APPEARANCE);
     expect(next.presetId).toBe("nuhabit");
-    expect(next.base.primary).toBe("#daff59");
-    expect(next.sidebar.activeBackground).toBe("#daff59");
-    expect(next.sidebar.activeForeground).toBe("#00281a");
+    expect(next.base.primary).toBe("#e08605");
+    expect(next.sidebar.activeBackground).toBe("#e08605");
+    expect(next.sidebar.activeForeground).toBe("#131313");
   });
 });
 
@@ -72,6 +72,6 @@ describe("applyAppearanceTokens", () => {
       ...DEFAULT_APPEARANCE,
       base: { ...DEFAULT_APPEARANCE.base, primary: "#0ea5e9" },
     };
-    expect(appearanceCssVars(custom)["--brand-primary"]).toBe("#daff59");
+    expect(appearanceCssVars(custom)["--brand-primary"]).toBe("#e08605");
   });
 });

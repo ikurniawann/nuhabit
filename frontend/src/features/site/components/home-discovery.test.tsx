@@ -25,7 +25,7 @@ describe("UpcomingSessions", () => {
     starts_at: "2026-10-20T23:30:00Z",
     ends_at: "2026-10-21T00:30:00Z",
     duration_min: 60,
-    class_type: { name: "Engine", color: "#daff59" },
+    class_type: { name: "Engine", color: "#e08605" },
     coach_name: "Rani",
     capacity: 12,
     seats_left: seats,

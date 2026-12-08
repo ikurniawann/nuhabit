@@ -9,7 +9,7 @@ export type ThemePreset = {
 export const DEFAULT_PRESET_ID = "nuhabit";
 
 export const THEME_PRESETS: readonly ThemePreset[] = [
-  { id: "nuhabit", label: "NüHabit", primary: "#daff59", secondary: "#00281a" },
+  { id: "nuhabit", label: "NüHabit", primary: "#e08605", secondary: "#131313" },
 ] as const;
 
 export function getPreset(id: string): ThemePreset | undefined {

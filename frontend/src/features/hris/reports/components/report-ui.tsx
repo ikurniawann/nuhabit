@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
 
-const REPORT_COLORS = ["#00281a", "#abde67", "#c9a227", "#1c261b", "#daff59", "#203b32", "#eeffb1", "#f3ece2", "#fdfff2"];
+const REPORT_COLORS = ["#131313", "#f09a1c", "#c9a227", "#1c1c1c", "#e08605", "#232323", "#fcebd2", "#f5f2e8", "#fffdf8"];
 
 export const reportColor = (index: number) => REPORT_COLORS[index % REPORT_COLORS.length];
 

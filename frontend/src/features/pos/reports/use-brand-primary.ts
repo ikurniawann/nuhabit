@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const BRAND_PRIMARY_FALLBACK = "#00281a";
+const BRAND_PRIMARY_FALLBACK = "#131313";
 const noopSubscribe = () => () => {};
 
 /** Deep Forest Green untuk grafik pada permukaan terang. */

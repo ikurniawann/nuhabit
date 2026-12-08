@@ -69,7 +69,7 @@ export function RouteMap({
       <path
         d={path}
         fill="none"
-        stroke="#00281a"
+        stroke="#131313"
         strokeWidth={3.5}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -78,7 +78,7 @@ export function RouteMap({
         cx={sx}
         cy={sy}
         r={5}
-        fill="#abde67"
+        fill="#f09a1c"
         stroke="#fff"
         strokeWidth={1.5}
       />
@@ -86,7 +86,7 @@ export function RouteMap({
         cx={ex}
         cy={ey}
         r={5}
-        fill="#1c261b"
+        fill="#1c1c1c"
         stroke="#fff"
         strokeWidth={1.5}
       />

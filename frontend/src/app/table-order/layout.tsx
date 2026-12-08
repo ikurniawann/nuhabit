@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#00281a",
+  themeColor: "#131313",
 };
 
 // The guest app paints light surfaces, so it keeps the light tokens even when

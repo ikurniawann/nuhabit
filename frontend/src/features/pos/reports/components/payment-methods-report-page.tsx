@@ -34,14 +34,14 @@ const GRANULARITY_OPTIONS: Array<{
 ];
 
 const CHART_COLORS = [
-  "#00281a",
-  "#203b32",
-  "#abde67",
+  "#131313",
+  "#232323",
+  "#f09a1c",
   "#c9a227",
-  "#daff59",
-  "#1c261b",
-  "#f3ece2",
-  "#eeffb1",
+  "#e08605",
+  "#1c1c1c",
+  "#f5f2e8",
+  "#fcebd2",
 ];
 
 export function PaymentMethodsReportPage() {

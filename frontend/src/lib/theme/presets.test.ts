@@ -7,8 +7,8 @@ describe("THEME_PRESETS", () => {
   it("defaults to the NüHabit preset (Pale Lime + Deep Forest Green)", () => {
     const nuhabit = getPreset(DEFAULT_PRESET_ID);
     expect(nuhabit).toBeDefined();
-    expect(nuhabit!.primary).toBe("#daff59");
-    expect(nuhabit!.secondary).toBe("#00281a");
+    expect(nuhabit!.primary).toBe("#e08605");
+    expect(nuhabit!.secondary).toBe("#131313");
   });
   it("has unique ids and valid hex values", () => {
     const ids = new Set<string>();

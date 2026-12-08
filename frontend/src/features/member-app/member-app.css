@@ -19,20 +19,20 @@
 /* Kartu lembut: hairline + bayangan berlapis yang nyaris tak terlihat. */
 .nh-card {
   background: var(--color-nh-cream);
-  border: 1px solid rgb(0 40 26 / 0.04);
+  border: 1px solid rgb(19 19 19 / 0.04);
   border-radius: 1.5rem;
   padding: 1.25rem;
-  box-shadow: 0 1px 2px rgb(0 40 26 / 0.03), 0 10px 30px rgb(0 40 26 / 0.05);
+  box-shadow: 0 1px 2px rgb(19 19 19 / 0.03), 0 10px 30px rgb(19 19 19 / 0.05);
 }
 
 /* Permukaan gelap premium: Dark Jungle ke Deep Forest Green. */
 .nh-surface-ink {
-  background: linear-gradient(150deg, #1c261b 0%, #00281a 100%);
+  background: linear-gradient(150deg, #1c1c1c 0%, #131313 100%);
 }
 
 /* Gradien lime khas (tombol tengah, tile utama). Selalu dengan teks gelap. */
 .nh-surface-brand {
-  background: linear-gradient(140deg, #eeffb1 0%, #daff59 45%, #abde67 100%);
+  background: linear-gradient(140deg, #fcebd2 0%, #e08605 45%, #f09a1c 100%);
 }
 
 .nh-btn-brand,
@@ -50,7 +50,7 @@
 .nh-btn-brand {
   background: var(--color-nh-lime);
   color: var(--color-nh-ink);
-  box-shadow: 0 10px 24px rgb(0 40 26 / 0.14);
+  box-shadow: 0 10px 24px rgb(19 19 19 / 0.14);
 }
 .nh-btn-ghost {
   background: var(--color-nh-raised);
@@ -194,7 +194,7 @@ input.nh-input.nh-input::placeholder {
   color: var(--color-nh-lime);
   font-weight: 800;
   text-align: center;
-  box-shadow: 0 10px 24px rgb(0 40 26 / 0.18);
+  box-shadow: 0 10px 24px rgb(19 19 19 / 0.18);
   transition: transform var(--motion-fast) var(--ease-standard);
 }
 .nh-btn-forest:active {
@@ -225,13 +225,6 @@ select.nh-input.nh-input:focus {
   background: var(--color-nh-cream) !important;
 }
 
-/* Logo merek dicat Pale Lime: PNG putih dipakai sebagai mask. */
-.nh-logo-lime {
-  background-color: var(--color-nh-lime);
-  mask: url("/member-assets/brand/wordmark-white.png") left center / contain no-repeat;
-  -webkit-mask: url("/member-assets/brand/wordmark-white.png") left center / contain no-repeat;
-}
-
 /* Tekstur pola merek di permukaan gelap (jangan di belakang teks isi). */
 .nh-pattern-brand {
   background-image: url("/member-assets/brand/pattern.png");
@@ -257,7 +250,7 @@ select.nh-input.nh-input:focus {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  border: 3px solid rgb(0 40 26 / 0.15);
+  border: 3px solid rgb(19 19 19 / 0.15);
   border-top-color: currentColor;
   animation: hx-spin 0.7s linear infinite;
 }

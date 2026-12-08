@@ -101,12 +101,12 @@ export function PriceHistoryChart({
         {/* Average price line */}
         <ReferenceLine
           y={prices.reduce((a, b) => a + b, 0) / prices.length}
-          stroke="#203b32"
+          stroke="#232323"
           strokeDasharray="3 3"
           label={{ 
             value: "Rata-rata", 
             position: "right",
-            fill: "#203b32",
+            fill: "#232323",
             fontSize: 12
           }}
         />
@@ -115,9 +115,9 @@ export function PriceHistoryChart({
         <Line
           type="monotone"
           dataKey="harga"
-          stroke="#00281a"
+          stroke="#131313"
           strokeWidth={3}
-          dot={{ fill: "#00281a", strokeWidth: 2, r: 5 }}
+          dot={{ fill: "#131313", strokeWidth: 2, r: 5 }}
           activeDot={{ r: 7, fill: "#c9a227" }}
           name="Harga"
           animationDuration={1000}

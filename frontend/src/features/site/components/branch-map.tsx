@@ -24,22 +24,22 @@ export interface MapPin extends LatLng {
 }
 
 const ME = new Style({
-  image: new CircleStyle({ radius: 7, fill: new Fill({ color: "#00281a" }), stroke: new Stroke({ color: "#fdfff2", width: 2.5 }) }),
+  image: new CircleStyle({ radius: 7, fill: new Fill({ color: "#131313" }), stroke: new Stroke({ color: "#fffdf8", width: 2.5 }) }),
 });
 
 function pinStyle(label: string, selected: boolean): Style {
   return new Style({
     image: new CircleStyle({
       radius: selected ? 11 : 9,
-      fill: new Fill({ color: selected ? "#00281a" : "#daff59" }),
-      stroke: new Stroke({ color: selected ? "#daff59" : "#00281a", width: 3 }),
+      fill: new Fill({ color: selected ? "#131313" : "#e08605" }),
+      stroke: new Stroke({ color: selected ? "#e08605" : "#131313", width: 3 }),
     }),
     text: new Text({
       text: label,
       offsetY: -18,
       font: "600 12px Manrope, system-ui, sans-serif",
-      fill: new Fill({ color: "#1c261b" }),
-      stroke: new Stroke({ color: "#fdfff2", width: 3 }),
+      fill: new Fill({ color: "#1c1c1c" }),
+      stroke: new Stroke({ color: "#fffdf8", width: 3 }),
     }),
   });
 }
