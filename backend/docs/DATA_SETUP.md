@@ -228,6 +228,7 @@ sessions. A remote target needs `-allow-remote` or `ALLOW_REMOTE_DB=1`.
 | `demo-gym_coach@nuhabit.test` | gym_coach | Kelas Saya (own sessions, roster, attendance), check-in, plus ESS. Linked to the employee `DEMO-COACH` (with an active salary, so a paid coach incentive reaches payroll) and to the coach row `Demo Coach`, so Kelas Saya lists the sessions assigned to that coach. |
 | `demo-marketing@nuhabit.test` | marketing | Promo: campaigns, promo codes, vouchers; plus ESS. |
 | `demo-investor@nuhabit.test` | investor | Created only when an `investor` role exists in `iam.roles`; otherwise skipped. |
+| `demo-gym_program_director`, `demo-direksi`, `demo-hrd`, `demo-hiring_manager`, `demo-finance_staff`, `demo-sales`, `demo-pos`, `demo-pos_supervisor`, `demo-purchasing_admin`, `demo-purchasing_manager`, `demo-purchasing_staff`, `demo-warehouse_admin`, `demo-warehouse_staff`, `demo-qc_staff`, `demo-employee` (all `@nuhabit.test`) | the role in the address | Whatever that role is granted in Settings → IAM. Each is skipped when its role is missing from `iam.roles`. |
 | `demo-member@nuhabit.test` | member app | Signs in to the member app with the WhatsApp number `081200000999` or the email and the password. |
 
 The configuration.users `role` column of these accounts is a legacy label

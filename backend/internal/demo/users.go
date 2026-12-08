@@ -44,6 +44,21 @@ var Accounts = []Account{
 	{Role: "gym_coach", FullName: "Demo Coach", legacyRole: "pos"},
 	{Role: "marketing", FullName: "Demo Marketing", legacyRole: "pos"},
 	{Role: "investor", FullName: "Demo Investor", legacyRole: "direksi"},
+	{Role: "gym_program_director", FullName: "Demo Program Director", legacyRole: "pos_supervisor"},
+	{Role: "direksi", FullName: "Demo Direksi", legacyRole: "direksi"},
+	{Role: "hrd", FullName: "Demo HRD", legacyRole: "hrd"},
+	{Role: "hiring_manager", FullName: "Demo Hiring Manager", legacyRole: "hiring_manager"},
+	{Role: "finance_staff", FullName: "Demo Finance Staff", legacyRole: "finance_staff"},
+	{Role: "sales", FullName: "Demo Sales", legacyRole: "sales"},
+	{Role: "pos", FullName: "Demo Kasir POS", legacyRole: "pos"},
+	{Role: "pos_supervisor", FullName: "Demo POS Supervisor", legacyRole: "pos_supervisor"},
+	{Role: "purchasing_admin", FullName: "Demo Purchasing Admin", legacyRole: "purchasing_admin"},
+	{Role: "purchasing_manager", FullName: "Demo Purchasing Manager", legacyRole: "purchasing_manager"},
+	{Role: "purchasing_staff", FullName: "Demo Purchasing Staff", legacyRole: "purchasing_staff"},
+	{Role: "warehouse_admin", FullName: "Demo Warehouse Admin", legacyRole: "warehouse_admin"},
+	{Role: "warehouse_staff", FullName: "Demo Warehouse Staff", legacyRole: "warehouse_staff"},
+	{Role: "qc_staff", FullName: "Demo QC Staff", legacyRole: "qc_staff"},
+	{Role: "employee", FullName: "Demo Karyawan", legacyRole: "employee"},
 	{Role: "member", FullName: "Demo Member"},
 }
 
@@ -243,9 +258,9 @@ func PrintResults(w io.Writer, results []Result) {
 	for _, r := range results {
 		switch {
 		case r.Skipped != "":
-			fmt.Fprintf(w, "  %-34s lewati: %s\n", r.Email(), r.Skipped)
+			fmt.Fprintf(w, "  %-40s lewati: %s\n", r.Email(), r.Skipped)
 		default:
-			fmt.Fprintf(w, "  %-34s %s\n", r.Email(), r.FullName)
+			fmt.Fprintf(w, "  %-40s %s\n", r.Email(), r.FullName)
 		}
 	}
 }
