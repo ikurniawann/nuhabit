@@ -52,9 +52,9 @@ var defaults2026 = map[string]map[string]any{
 			"kicker": "Train With Purpose.",
 			"items": []any{
 				map[string]any{"title": "Hybrid Training", "text": "Build strength, endurance and overall fitness through structured, coach-led training.", "image_url": homeImg + "/training-hybrid.webp", "link_label": "Explore Training", "link_href": "/training"},
-				map[string]any{"title": "Personal Training", "text": "One-to-one sessions with a coach who plans around your goals, your schedule and your progress.", "image_url": homeImg + "/approach-performance.webp", "link_label": "Meet the coaches", "link_href": "/training/coaches"},
-				map[string]any{"title": "Performance Classes", "text": "Coach-led group classes built on an 8-week block, with a baseline test at the start and a race simulation at the end.", "image_url": aboutImg + "/story-hero.webp", "link_label": "See the timetable", "link_href": "/training/timetable"},
-				map[string]any{"title": "All Fitness Levels", "text": "New to training or getting ready to race, every class scales to where you are. A coach sets your baseline on a free trial.", "image_url": homeImg + "/intro-gym.webp", "link_label": "Book a free trial", "link_href": "/#trial"},
+				map[string]any{"title": "Personal Training", "text": "One-to-one sessions with a coach who plans around your goals, your schedule and your progress.", "image_url": homeImg + "/training-personal.webp", "link_label": "Meet the coaches", "link_href": "/training/coaches"},
+				map[string]any{"title": "Performance Classes", "text": "Coach-led group classes built on an 8-week block, with a baseline test at the start and a race simulation at the end.", "image_url": homeImg + "/training-classes.webp", "link_label": "See the timetable", "link_href": "/training/timetable"},
+				map[string]any{"title": "All Fitness Levels", "text": "New to training or getting ready to race, every class scales to where you are. A coach sets your baseline on a free trial.", "image_url": homeImg + "/training-levels.webp", "link_label": "Book a free trial", "link_href": "/#trial"},
 			},
 		},
 		"facilities": map[string]any{

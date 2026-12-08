@@ -22,7 +22,7 @@ export interface LandingLink {
 }
 
 export const HEADER_NAV: LandingLink[] = [
-  { label: "Why NUHABIT", href: `/#${ANCHORS.why}` },
+  { label: "Why NUHABIT", href: "/brand" },
   { label: "Training", href: "/training" },
   { label: "Recovery", href: `/#${ANCHORS.recovery}` },
   { label: "The Space", href: "/space" },
