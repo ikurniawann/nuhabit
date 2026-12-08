@@ -61,7 +61,7 @@ export function TrainingFocus({ kicker, items }: LandingContent["training"]) {
                   {item.title}
                 </button>
                 {open ? (
-                  <div>
+                  <div className="motion-rise-in">
                     <p className="mt-3 max-w-[428px] font-display text-base leading-tight text-white">{item.text}</p>
                     {item.link_label ? (
                       <ContentLink href={item.link_href} className={LINK_CLASS}>
@@ -85,9 +85,9 @@ export function TrainingFocus({ kicker, items }: LandingContent["training"]) {
             aria-hidden={i !== active}
             loading="lazy"
             className={cn(
-              "aspect-[655/523] h-full w-full object-cover transition-opacity duration-(--motion-slow) ease-(--ease-standard)",
+              "aspect-[655/523] h-full w-full object-cover transition-[opacity,scale] duration-700 ease-(--ease-standard) motion-reduce:transition-none",
               i === 0 ? "relative" : "absolute inset-0",
-              i === active ? "opacity-100" : "opacity-0",
+              i === active ? "scale-100 opacity-100" : "scale-105 opacity-0",
             )}
           />
         ))}

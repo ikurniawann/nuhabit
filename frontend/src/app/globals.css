@@ -3183,3 +3183,32 @@ hr {
   color-scheme: dark;
 }
 .arkiv-drive-filter input[type="date"].arkiv-drive-date::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; }
+
+/* Landing motion. ScrollReveal sets data-reveal-ready on <html>, so blocks
+   stay visible without JS; reduced-motion users get no movement at all. */
+@keyframes nh-hero-settle {
+  from {
+    opacity: 0.35;
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-ready] [data-reveal] {
+    opacity: 0;
+    transform: translateY(2rem);
+    transition:
+      opacity 700ms var(--ease-standard),
+      transform 900ms var(--ease-emphasized);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal-ready] [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+  .nh-hero-photo {
+    animation: nh-hero-settle 1800ms var(--ease-standard) both;
+  }
+  .nh-hero-title {
+    animation: motion-rise-in 900ms var(--ease-emphasized) 350ms backwards;
+  }
+}
