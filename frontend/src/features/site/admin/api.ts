@@ -1,8 +1,24 @@
 import { parseEnvelope, type Clash } from "@/features/events/api";
 import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/api-client";
-import type { Article, ContentKey, SiteEvent } from "../types";
+import type { Article, ContentKey, SiteEvent, Subscriber, SubscriberPage, SubscriberStatus } from "../types";
 
 type Envelope<T> = { success: boolean; data: T };
+
+export interface SubscriberQuery {
+  q?: string;
+  status?: SubscriberStatus | "";
+  page?: number;
+}
+
+/** Query string of the subscriber list and its CSV export. */
+export function subscriberQuery({ q = "", status = "", page }: SubscriberQuery): string {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (status) params.set("status", status);
+  if (page && page > 1) params.set("page", String(page));
+  const s = params.toString();
+  return s ? `?${s}` : "";
+}
 
 const BASE = "/api/site";
 
@@ -44,6 +60,13 @@ export const siteAdminApi = {
   createEvent: (body: EventInput) => saveEvent(`${BASE}/events`, "POST", body),
   updateEvent: (id: string, body: EventInput) => saveEvent(`${BASE}/events/${id}`, "PATCH", body),
   deleteEvent: (id: string) => remove(`${BASE}/events/${id}`),
+
+  subscribers: (query: SubscriberQuery) => apiGet<Envelope<SubscriberPage>>(`${BASE}/newsletter${subscriberQuery(query)}`).then((r) => r.data),
+  setSubscriberStatus: (id: string, status: SubscriberStatus) =>
+    apiPatch<Envelope<Subscriber>>(`${BASE}/newsletter/${id}`, { status }).then((r) => r.data),
+  deleteSubscriber: (id: string) => remove(`${BASE}/newsletter/${id}`),
+  /** The filtered list as CSV, downloaded through the browser (the session cookie authenticates it). */
+  subscriberExportUrl: (query: SubscriberQuery) => `${BASE}/newsletter/export${subscriberQuery({ ...query, page: undefined })}`,
 
   async upload(file: File): Promise<string> {
     const data = new FormData();

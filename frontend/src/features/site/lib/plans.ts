@@ -39,5 +39,5 @@ export function joinHref(planId: string, branchSlug?: string | null): string {
 
 /** Under a price list: whose prices these are. */
 export function branchPriceNote(branch: PublicPlanBranch | null): string {
-  return branch ? `Prices for ${branch.name}. Change branch in the footer.` : "Base prices. Choose a branch in the footer for branch pricing.";
+  return branch ? `Prices for ${branch.name}. Pick another branch below.` : "Base prices. Pick your branch below to see its prices.";
 }

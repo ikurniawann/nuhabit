@@ -22,6 +22,10 @@ const PUBLIC_AUTH_PREFIXES = [
   "/qris/",
   "/site/sample/",
   "/site/demo/",
+  // Foto beranda (public/site/home) untuk pengunjung tanpa sesi.
+  "/site/home/",
+  // Foto Our Story, The Space dan Training (public/site/about) dari deck NUHABIT.
+  "/site/about/",
   // Desktop NüHabit OS (/os) & alamat lamanya: tampil juga untuk pengunjung.
   "/arkiv-os",
   "/qa",
@@ -91,6 +95,8 @@ const PUBLIC_AUTH_PREFIXES = [
   "/franchise",
   "/equipment",
   "/contact",
+  // Berhenti langganan newsletter; token di query adalah satu-satunya kredensial.
+  "/newsletter",
   "/api/public/site",
   // Langganan ICS kalender event; token di query adalah satu-satunya kredensial.
   "/api/public/events",

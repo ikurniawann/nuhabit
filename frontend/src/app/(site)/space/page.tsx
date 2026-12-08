@@ -5,5 +5,6 @@ import { fetchContent } from "@/features/site/lib/public-api";
 export const metadata: Metadata = { title: "The Space" };
 
 export default async function Page() {
-  return <SpacePage space={await fetchContent("space")} />;
+  const [venue, location] = await Promise.all([fetchContent("venue"), fetchContent("location")]);
+  return <SpacePage venue={venue} location={location} />;
 }

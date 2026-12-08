@@ -119,7 +119,7 @@ function ContentDraft({ contentKey, initial }: { contentKey: ContentKey; initial
 
 /** Situs → Konten: one form per content key of the public site. */
 export function ContentEditorPage() {
-  const [active, setActive] = useState<ContentKey>("home");
+  const [active, setActive] = useState<ContentKey>("landing");
   return (
     <div className="space-y-4">
       <PageHeader kicker="Situs" title="Konten" description="Teks dan gambar halaman publik. Perubahan tampil segera setelah disimpan." />

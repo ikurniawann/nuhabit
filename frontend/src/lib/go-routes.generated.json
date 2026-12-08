@@ -5665,6 +5665,16 @@
     "path": "/api/public/site/events/{slug}"
   },
   {
+    "module": "site",
+    "method": "POST",
+    "path": "/api/public/site/newsletter"
+  },
+  {
+    "module": "site",
+    "method": "POST",
+    "path": "/api/public/site/newsletter/unsubscribe"
+  },
+  {
     "module": "gym-credits",
     "method": "GET",
     "path": "/api/public/site/plans"
@@ -7593,6 +7603,26 @@
     "module": "site",
     "method": "PATCH",
     "path": "/api/site/events/{id}"
+  },
+  {
+    "module": "site",
+    "method": "GET",
+    "path": "/api/site/newsletter"
+  },
+  {
+    "module": "site",
+    "method": "GET",
+    "path": "/api/site/newsletter/export"
+  },
+  {
+    "module": "site",
+    "method": "DELETE",
+    "path": "/api/site/newsletter/{id}"
+  },
+  {
+    "module": "site",
+    "method": "PATCH",
+    "path": "/api/site/newsletter/{id}"
   },
   {
     "module": "site",

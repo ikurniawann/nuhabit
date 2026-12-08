@@ -92,6 +92,44 @@ var Schemas = map[string][]Field{
 	"legal_privacy": {text("title"), long("body_md")},
 	"legal_terms":   {text("title"), long("body_md")},
 	"analytics":     {text("gtm_id"), text("meta_pixel_id")},
+
+	// The 2026 site (Galo's Website Design 2026). home, space and brand
+	// above belong to the earlier site and no page reads them any more.
+	"landing": {
+		object("hero", text("title"), link("image_url")),
+		object("intro", text("kicker"), text("title"), text("lead"), long("text"), text("cta_label"), link("cta_href"), link("image_url")),
+		object("approach", text("title"), objects("items", text("title"), text("lead"), long("text"), text("link_label"), link("link_href"), link("image_url"))),
+		object("routine", text("line_1"), text("line_2"), link("image_url")),
+		object("training", text("kicker"), objects("items", text("title"), long("text"), link("image_url"), text("link_label"), link("link_href"))),
+		object("facilities", text("title"), objects("items", text("title"), long("text"), link("image_url"))),
+		object("community", text("title"), text("lead"), long("text"), text("cta_label"), link("image_url")),
+		object("location", text("title")),
+		object("socials", text("title"), objects("photos", link("image_url"))),
+	},
+	"footer": {
+		text("newsletter_title"), text("newsletter_placeholder"), text("newsletter_submit"), text("newsletter_success"), text("copyright"),
+	},
+	"story": {
+		text("kicker"), text("title"), long("text"), link("image_url"),
+		object("shift", text("kicker"), text("title"), long("text")),
+		object("habits", text("kicker"), text("title"), objects("items", text("title"), lines("points"))),
+		object("day", text("kicker"), text("title"), long("text"), objects("moments", text("time"), text("label"), link("image_url"))),
+		object("cta", text("title"), text("label"), link("href")),
+	},
+	"venue": {
+		text("kicker"), text("title"), long("text"), link("image_url"),
+		objects("zones", text("title"), long("text"), link("image_url")),
+		objects("gallery", link("image_url")),
+	},
+	"location": {
+		text("name"), lines("address"), text("map_query"), text("map_label"),
+		text("kicker"), text("title"),
+		objects("distances", text("place"), text("km")),
+		lines("entrances"),
+	},
+	"training_intro": {
+		text("kicker"), text("title"), long("text"), link("image_url"), lines("portfolio"),
+	},
 }
 
 // Keys lists the content keys in a stable order.

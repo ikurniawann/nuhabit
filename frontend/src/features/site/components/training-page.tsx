@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { stationHref } from "../lib/training";
-import type { BranchSummary, ClassTypeContent, CoachContent, TrainingContent } from "../types";
+import type { BranchSummary, ClassTypeContent, CoachContent, TrainingContent, TrainingIntroContent } from "../types";
 import type { PublicSession } from "../lib/timetable";
 import { UpcomingSessions } from "./home-discovery";
 import { PanelButton } from "./panel-button";
@@ -49,16 +49,26 @@ function BlockRuler({ phases }: { phases: Phase[] }) {
   );
 }
 
-export function TrainingPage({ training }: { training: TrainingContent }) {
-  const { intro, class_types: classTypes, block, laws, stations } = training;
+export function TrainingPage({ training, intro }: { training: TrainingContent; intro: TrainingIntroContent }) {
+  const { class_types: classTypes, block, laws, stations } = training;
   return (
     <>
-      <PageHero kicker="Training" title={intro.title} text={intro.text} image={FALLBACK_PHOTOS.hero}>
+      <PageHero kicker={intro.kicker} title={intro.title} text={intro.text} image={intro.image_url}>
         <PanelButton panel="trial" size="lg" className="uppercase">Start a trial</PanelButton>
         <Button asChild variant="ink" size="lg" className="uppercase">
           <Link href="/training/timetable"><CalendarDays /> Class timetable</Link>
         </Button>
       </PageHero>
+
+      <Section className="pt-0">
+        <Container>
+          <ul aria-label="What we train" className="flex flex-wrap gap-2.5">
+            {intro.portfolio.map((item, i) => (
+              <li key={i} className="rounded-full border border-white/15 px-5 py-2 font-display text-sm text-white uppercase">{item}</li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
 
       {classTypes.length > 0 ? (
         <Section className="pt-0">

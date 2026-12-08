@@ -105,7 +105,7 @@ export function CoachPage({ coach, sessions, classes, others }: {
         </Container>
       </Section>
 
-      <Section id="schedule" className="scroll-mt-24 pt-0">
+      <Section id="schedule" className="scroll-mt-28 pt-0">
         <Container className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeading kicker="Schedule" title={`Train with ${coach.name.split(" ")[0]}`} text="The next two weeks. Times shown in the branch's local time." />

@@ -90,3 +90,42 @@ func TestValidateCleansAndRejects(t *testing.T) {
 		t.Fatalf("laws %v %v", items, f.Issues())
 	}
 }
+
+// The 2026 keys ship with the site's copy; each default must pass the
+// editor's own validation so staff can save it back unchanged.
+func TestDefaults2026PassValidation(t *testing.T) {
+	for key := range defaults2026 {
+		if !IsKey(key) {
+			t.Fatalf("%s: defaults without a schema", key)
+		}
+		raw, err := json.Marshal(Default(key))
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := decode(t, string(raw))
+		got := Validate(key, f)
+		if !f.Valid() {
+			t.Fatalf("%s: issues %v", key, f.Issues())
+		}
+		back, _ := json.Marshal(got)
+		var a, b any
+		_ = json.Unmarshal(raw, &a)
+		_ = json.Unmarshal(back, &b)
+		if string(mustJSON(t, a)) != string(mustJSON(t, b)) {
+			t.Fatalf("%s: validation changed the defaults\n%s\n%s", key, raw, back)
+		}
+	}
+	link := Merge("landing", nil)["training"].(map[string]any)["items"].([]any)[3].(map[string]any)["link_href"]
+	if link != "/#trial" {
+		t.Fatalf("trial link %v", link)
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

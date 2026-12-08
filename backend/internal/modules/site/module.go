@@ -7,6 +7,7 @@ package site
 import (
 	"nuhabit/backend/internal/platform/database"
 	"nuhabit/backend/internal/platform/module"
+	"nuhabit/backend/internal/platform/ratelimit"
 )
 
 // Name is the MODULES key.
@@ -25,5 +26,6 @@ func New(deps module.Deps, ports Ports) module.Module { return NewOn(deps, deps.
 func NewOn(deps module.Deps, db database.DB, ports Ports) module.Module {
 	svc := &Service{repo: Postgres{db: db}, branches: ports.Branches, calendar: ports.Calendar, audience: ports.News, now: deps.Now}
 	h := &Handler{svc: svc, auth: deps.Auth, log: deps.Log}
-	return siteModule{routes: h.Routes()}
+	nl := &newsletter{db: db, limiter: ratelimit.New(db), auth: deps.Auth, now: deps.Now}
+	return siteModule{routes: append(h.Routes(), nl.routes()...)}
 }

@@ -5,5 +5,5 @@ import { fetchContent } from "@/features/site/lib/public-api";
 export const metadata: Metadata = { title: "Our Story" };
 
 export default async function Page() {
-  return <BrandPage brand={await fetchContent("brand")} />;
+  return <BrandPage story={await fetchContent("story")} />;
 }

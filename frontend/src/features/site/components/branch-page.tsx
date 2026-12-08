@@ -75,7 +75,7 @@ export function BranchPage({ branch, sessions, coaches }: { branch: BranchProfil
         </Section>
       ) : null}
 
-      <Section id="schedule" className="scroll-mt-24">
+      <Section id="schedule" className="scroll-mt-28">
         <Container className="space-y-6">
           <SectionHeading kicker="Schedule" title={`Classes at ${branch.name}`} text="The next two weeks. Times shown in the branch's local time." />
           <SessionSchedule sessions={sessions} />
