@@ -94,5 +94,10 @@ export const ID_WORKOUT: Record<string, string> = {
   "Race stations": "Stasiun race",
   Substitutes: "Pengganti",
   "Technique guide": "Panduan teknik",
+  "Station {n}": "Stasiun {n}",
+  Watched: "Sudah ditonton",
+  "{done}/{total} watched": "{done}/{total} ditonton",
+  "Play station {n}: {name}": "Putar stasiun {n}: {name}",
+  "1 km run before each station": "Lari 1 km sebelum tiap stasiun",
   "Could not load this workout.": "Workout ini gagal dimuat.",
 };
