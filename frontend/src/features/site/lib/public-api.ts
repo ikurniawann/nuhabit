@@ -32,8 +32,28 @@ async function read<T>(path: string): Promise<T | null> {
   }
 }
 
+/*
+ * Site content changes only when staff edit the CMS, yet the landing page
+ * reads it on every visit. The page is force-dynamic, which makes Next skip
+ * its fetch cache, so this process keeps each answer for a minute. Failures
+ * are not kept: the next visit retries the API.
+ */
+const CONTENT_TTL_MS = 60_000;
+const contentCache = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function readContent(key: ContentKey): Promise<unknown> {
+  const hit = contentCache.get(key);
+  if (hit && Date.now() - hit.at < CONTENT_TTL_MS) return hit.value;
+  const value = read<unknown>(`/content/${key}`);
+  contentCache.set(key, { at: Date.now(), value });
+  void value.then((data) => {
+    if (data === null && contentCache.get(key)?.value === value) contentCache.delete(key);
+  });
+  return value;
+}
+
 export async function fetchContent<K extends ContentKey>(key: K): Promise<ContentByKey[K]> {
-  return withDefaults(key, await read<unknown>(`/content/${key}`));
+  return withDefaults(key, await readContent(key));
 }
 
 /** Training content with each coach's gym profile photo where the content has none. */

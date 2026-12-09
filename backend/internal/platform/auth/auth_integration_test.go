@@ -340,3 +340,46 @@ func TestGrantsCache(t *testing.T) {
 	svc.InvalidateGrants(ctx)
 	expect(t, packages, req(), 403, "Insufficient permissions")
 }
+
+// A member session writes last_seen_at at most once per 5 minutes, so the
+// member app does not issue an UPDATE on every request.
+func TestMemberSessionThrottlesLastSeen(t *testing.T) {
+	deps := testutil.Deps(t, nil)
+	member := testutil.CreateMember(t)
+	db := testutil.DB(t)
+	ctx := context.Background()
+	hash := auth.HashToken(member.Token)
+
+	lookup := func() time.Time {
+		t.Helper()
+		r := testutil.Request("GET", "/api/x", nil)
+		r.AddCookie(&http.Cookie{Name: auth.MemberSessionCookie, Value: member.Token})
+		m, err := deps.Auth.MemberSessionFromRequest(r)
+		if err != nil || m == nil || m.CustomerID != member.CustomerID {
+			t.Fatalf("session = %+v, err %v", m, err)
+		}
+		var seen time.Time
+		if err := db.QueryRow(ctx, `SELECT last_seen_at FROM crm.member_portal_sessions WHERE token_hash = $1`, hash).Scan(&seen); err != nil {
+			t.Fatal(err)
+		}
+		return seen
+	}
+	setSeen := func(ago string) time.Time {
+		t.Helper()
+		var seen time.Time
+		if err := db.QueryRow(ctx, `UPDATE crm.member_portal_sessions SET last_seen_at = now() - $2::interval
+		  WHERE token_hash = $1 RETURNING last_seen_at`, hash, ago).Scan(&seen); err != nil {
+			t.Fatal(err)
+		}
+		return seen
+	}
+
+	recent := setSeen("1 minute")
+	if got := lookup(); !got.Equal(recent) {
+		t.Fatalf("last_seen_at moved to %v within 5 minutes, want %v", got, recent)
+	}
+	stale := setSeen("10 minutes")
+	if got := lookup(); !got.After(stale) {
+		t.Fatalf("last_seen_at = %v, want a touch after %v", got, stale)
+	}
+}

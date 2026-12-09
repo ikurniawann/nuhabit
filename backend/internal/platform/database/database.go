@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -35,6 +36,11 @@ const SearchPath = "public,iam,configuration,hris,performance,recruitment,item,p
 // timestamptz comparisons behave the same.
 const TimeZone = "Asia/Jakarta"
 
+// DefaultMaxConns caps the pool when DATABASE_URL sets no pool_max_conns.
+// The Next pool (frontend/src/lib/db.ts) holds up to 10 more, well inside
+// Postgres' default max_connections of 100.
+const DefaultMaxConns = 20
+
 // Open connects a pool with the TS session settings (search_path, timezone)
 // and pings it once. slowQuery above zero logs each statement that takes at
 // least that long (see slowQueryTracer).
@@ -45,6 +51,11 @@ func Open(ctx context.Context, url string, slowQuery ...time.Duration) (*pgxpool
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("database: parse url: %w", err)
+	}
+	// pgx defaults to max(4, NumCPU) connections, which a 2 vCPU server
+	// exhausts first under load. pool_max_conns in the URL still wins.
+	if !strings.Contains(url, "pool_max_conns") {
+		cfg.MaxConns = DefaultMaxConns
 	}
 	cfg.ConnConfig.RuntimeParams["search_path"] = SearchPath
 	cfg.ConnConfig.RuntimeParams["timezone"] = TimeZone

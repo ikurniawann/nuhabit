@@ -42,18 +42,28 @@ func memberSessionToken(r *http.Request) string {
 	return ""
 }
 
-// MemberSessionFromRequest mirrors getMemberSession: it touches
-// last_seen_at and returns nil when the token is missing or expired.
+// memberSessionLookup reads the session and touches last_seen_at at most
+// once per 5 minutes, so a busy member app does not write a row on every
+// request. Keep it in sync with getMemberSession in session.ts.
+const memberSessionLookup = `WITH s AS (
+       SELECT id, customer_id, last_seen_at FROM crm.member_portal_sessions
+       WHERE token_hash = $1 AND expires_at > now()
+     ), touch AS (
+       UPDATE crm.member_portal_sessions p SET last_seen_at = now()
+       FROM s WHERE p.id = s.id
+         AND (s.last_seen_at IS NULL OR s.last_seen_at < now() - interval '5 minutes')
+     )
+     SELECT id::text, customer_id::text FROM s`
+
+// MemberSessionFromRequest mirrors getMemberSession: it returns nil when
+// the token is missing or expired.
 func (s *Service) MemberSessionFromRequest(r *http.Request) (*MemberSession, error) {
 	token := memberSessionToken(r)
 	if token == "" {
 		return nil, nil
 	}
 	var m MemberSession
-	err := s.db.QueryRow(r.Context(), `UPDATE crm.member_portal_sessions
-     SET last_seen_at = now()
-     WHERE token_hash = $1 AND expires_at > now()
-     RETURNING id::text, customer_id::text`, HashToken(token)).Scan(&m.SessionID, &m.CustomerID)
+	err := s.db.QueryRow(r.Context(), memberSessionLookup, HashToken(token)).Scan(&m.SessionID, &m.CustomerID)
 	if isNoRows(err) {
 		return nil, nil
 	}

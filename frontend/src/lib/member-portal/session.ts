@@ -61,10 +61,16 @@ export async function getMemberSession(): Promise<MemberSession | null> {
 
   const pool = getPool();
   const { rows } = await pool.query(
-    `UPDATE crm.member_portal_sessions
-     SET last_seen_at = now()
-     WHERE token_hash = $1 AND expires_at > now()
-     RETURNING id, customer_id`,
+    // last_seen_at paling sering sekali per 5 menit (sama dengan Go auth/member.go).
+    `WITH s AS (
+       SELECT id, customer_id, last_seen_at FROM crm.member_portal_sessions
+       WHERE token_hash = $1 AND expires_at > now()
+     ), touch AS (
+       UPDATE crm.member_portal_sessions p SET last_seen_at = now()
+       FROM s WHERE p.id = s.id
+         AND (s.last_seen_at IS NULL OR s.last_seen_at < now() - interval '5 minutes')
+     )
+     SELECT id, customer_id FROM s`,
     [hashSecret(token)]
   );
   if (rows.length === 0) return null;
