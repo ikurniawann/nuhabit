@@ -222,10 +222,11 @@ function AppSidebarContent({
       </div>
 
       <aside
-        className={`relative hidden shrink-0 rounded-hero bg-ink text-on-ink shadow-float md:flex print:hidden ${
+        className={`relative isolate hidden shrink-0 rounded-hero bg-ink text-on-ink shadow-float md:flex print:hidden ${
           railExpanded ? "w-60" : "w-[76px]"
         }`}
       >
+        <div aria-hidden className="nh-rail-texture" />
         <div ref={railContentRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <RailHeader expanded={railExpanded} />
         <AppSidebarNav navItems={navItems} collapsed={!railExpanded} />
