@@ -168,6 +168,33 @@ func TestArticlesPublishAndPublicVisibility(t *testing.T) {
 	e.call(&e.editor, "GET", path+"/not-a-uuid", nil, http.StatusBadRequest)
 }
 
+func TestArticleSEOFields(t *testing.T) {
+	e := setup(t)
+	const path = "/api/site/articles"
+	slug := "go-test-seo-" + testutil.RandomHex(3)
+
+	e.call(&e.editor, "POST", path, map[string]any{"title": "SEO", "slug": slug, "og_image_url": "javascript:x"}, http.StatusBadRequest)
+	created := e.call(&e.editor, "POST", path, map[string]any{
+		"title": "SEO", "slug": slug, "status": "published",
+		"seo_title": "  Judul pencarian ", "seo_description": "Deskripsi pencarian",
+		"og_image_url": "/api/files/site/share.webp", "noindex": true,
+	}, http.StatusCreated)["data"].(map[string]any)
+	if created["seo_title"] != "Judul pencarian" || created["seo_description"] != "Deskripsi pencarian" ||
+		created["og_image_url"] != "/api/files/site/share.webp" || created["noindex"] != true {
+		t.Fatalf("created %v", created)
+	}
+	if pub := e.data(nil, "GET", "/api/public/site/articles/"+slug, nil); pub["noindex"] != true {
+		t.Fatalf("public article %v", pub)
+	}
+
+	// A patch that leaves the SEO fields out keeps them; null clears one.
+	id := created["id"].(string)
+	patched := e.data(&e.editor, "PATCH", path+"/"+id, map[string]any{"title": "SEO 2", "seo_title": nil, "noindex": false})
+	if patched["seo_title"] != nil || patched["seo_description"] != "Deskripsi pencarian" || patched["noindex"] != false {
+		t.Fatalf("patched %v", patched)
+	}
+}
+
 func TestEvents(t *testing.T) {
 	e := setup(t)
 	const path = "/api/site/events"

@@ -219,6 +219,11 @@ export interface Article {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** SEO overrides; empty falls back to title, excerpt and cover. */
+  seo_title: string | null;
+  seo_description: string | null;
+  og_image_url: string | null;
+  noindex: boolean;
 }
 
 export interface SiteEvent {

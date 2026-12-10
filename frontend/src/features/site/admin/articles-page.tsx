@@ -13,10 +13,10 @@ import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TableNote } from "@/features/crm/engagement/components/shared";
 import { formatDate, formatNumber } from "@/lib/format";
 import { ARTICLE_CATEGORIES, CATEGORY_LABELS, type Article, type ArticleCategory, type PublishStatus } from "../types";
 import { siteAdminApi, type ArticleInput } from "./api";
+import { TableNote, TEXTAREA } from "@/features/crm/engagement/components/shared";
 import { ImageUrlField, LabeledField, LongText } from "./fields";
 
 const KEY = ["site", "articles"];
@@ -29,12 +29,22 @@ interface Form {
   cover_image_url: string;
   body_md: string;
   status: PublishStatus;
+  seo_title: string;
+  seo_description: string;
+  og_image_url: string;
+  noindex: boolean;
 }
 
-const EMPTY: Form = { title: "", slug: "", category: "news", excerpt: "", cover_image_url: "", body_md: "", status: "draft" };
+const EMPTY: Form = {
+  title: "", slug: "", category: "news", excerpt: "", cover_image_url: "", body_md: "", status: "draft",
+  seo_title: "", seo_description: "", og_image_url: "", noindex: false,
+};
 
 function toForm(a: Article): Form {
-  return { title: a.title, slug: a.slug, category: a.category, excerpt: a.excerpt ?? "", cover_image_url: a.cover_image_url ?? "", body_md: a.body_md, status: a.status };
+  return {
+    title: a.title, slug: a.slug, category: a.category, excerpt: a.excerpt ?? "", cover_image_url: a.cover_image_url ?? "", body_md: a.body_md, status: a.status,
+    seo_title: a.seo_title ?? "", seo_description: a.seo_description ?? "", og_image_url: a.og_image_url ?? "", noindex: a.noindex,
+  };
 }
 
 function toInput(f: Form): ArticleInput {
@@ -46,7 +56,19 @@ function toInput(f: Form): ArticleInput {
     cover_image_url: f.cover_image_url.trim() || null,
     body_md: f.body_md,
     status: f.status,
+    seo_title: f.seo_title.trim() || null,
+    seo_description: f.seo_description.trim() || null,
+    og_image_url: f.og_image_url.trim() || null,
+    noindex: f.noindex,
   };
+}
+
+/** Google shows about this many characters before it cuts the line. */
+const SEO_TITLE_FIT = 60;
+const SEO_DESCRIPTION_FIT = 160;
+
+function Counter({ length, fit }: { length: number; fit: number }) {
+  return <span className={length > fit ? "text-warning" : undefined}>{length}/{fit}</span>;
 }
 
 const SELECT = "h-10 w-full rounded-full border border-border bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-forest/40";
@@ -200,6 +222,39 @@ export function ArticlesPage() {
               <LabeledField label="Isi (markdown)">
                 <LongText value={form.body_md} onChange={(v) => setForm({ ...form, body_md: v })} rows={14} />
               </LabeledField>
+              <fieldset className="space-y-4 rounded-2xl bg-surface-2 p-4">
+                <legend className="sr-only">SEO</legend>
+                <div>
+                  <p className="text-sm font-semibold">SEO dan tampilan saat dibagikan</p>
+                  <p className="text-xs text-muted-foreground">Kosongkan untuk memakai judul, ringkasan dan gambar sampul.</p>
+                </div>
+                <SeoPreview form={form} />
+                <LabeledField label="Judul SEO">
+                  <Input value={form.seo_title} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} placeholder={form.title} maxLength={120} />
+                  <span className="mt-1 text-xs text-muted-foreground"><Counter length={(form.seo_title || form.title).length} fit={SEO_TITLE_FIT} /> karakter</span>
+                </LabeledField>
+                <LabeledField label="Deskripsi SEO">
+                  <textarea
+                    rows={2}
+                    value={form.seo_description}
+                    onChange={(e) => setForm({ ...form, seo_description: e.target.value })}
+                    placeholder={form.excerpt}
+                    maxLength={320}
+                    className={TEXTAREA}
+                  />
+                  <span className="mt-1 text-xs text-muted-foreground"><Counter length={(form.seo_description || form.excerpt).length} fit={SEO_DESCRIPTION_FIT} /> karakter</span>
+                </LabeledField>
+                <LabeledField label="Gambar saat dibagikan" hint="Ukuran ideal 1200×630. Kosongkan untuk memakai gambar sampul.">
+                  <ImageUrlField value={form.og_image_url} onChange={(v) => setForm({ ...form, og_image_url: v })} />
+                </LabeledField>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5 size-4 accent-current" checked={form.noindex} onChange={(e) => setForm({ ...form, noindex: e.target.checked })} />
+                  <span>
+                    Sembunyikan dari mesin pencari
+                    <span className="block text-xs text-muted-foreground">Artikel tetap tayang di /news, tapi Google tidak mengindeksnya dan sitemap melewatinya.</span>
+                  </span>
+                </label>
+              </fieldset>
               <LabeledField label="Status">
                 <select className={SELECT} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as PublishStatus })}>
                   <option value="draft">Draf</option>
@@ -228,6 +283,18 @@ export function ArticlesPage() {
         loading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
       />
+    </div>
+  );
+}
+
+/** How the article shows as a Google result. */
+function SeoPreview({ form }: { form: Form }) {
+  const slug = form.slug.trim() || "judul-artikel";
+  return (
+    <div className="rounded-xl bg-card p-3" aria-label="Pratinjau hasil pencarian">
+      <p className="truncate text-xs text-muted-foreground">nuhabit › news › {slug}</p>
+      <p className="truncate text-base text-[#1a0dab] dark:text-[#8ab4f8]">{(form.seo_title || form.title || "Judul artikel") + " | NüHabit"}</p>
+      <p className="line-clamp-2 text-sm text-muted-foreground">{form.seo_description || form.excerpt || "Deskripsi diambil dari ringkasan atau awal isi artikel."}</p>
     </div>
   );
 }

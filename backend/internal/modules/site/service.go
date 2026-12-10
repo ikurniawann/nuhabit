@@ -97,6 +97,12 @@ type Article struct {
 	Pinned         bool    `json:"pinned"`
 	// BranchIDs target the member app at those branches; empty is all.
 	BranchIDs []string `json:"branch_ids"`
+	// The SEO overrides; the public page falls back to title, excerpt and
+	// cover when they are empty.
+	SEOTitle       *string `json:"seo_title"`
+	SEODescription *string `json:"seo_description"`
+	OGImage        *string `json:"og_image_url"`
+	NoIndex        bool    `json:"noindex"`
 }
 
 // Article audiences.
@@ -121,6 +127,10 @@ type ArticleInput struct {
 	MemberCategory *string
 	Pinned         bool
 	BranchIDs      []string
+	SEOTitle       *string
+	SEODescription *string
+	OGImage        *string
+	NoIndex        bool
 }
 
 // ArticlePatch changes the fields that are set.
@@ -137,6 +147,10 @@ type ArticlePatch struct {
 	MemberCategory *string
 	Pinned         *bool
 	BranchIDs      *[]string
+	SEOTitle       **string
+	SEODescription **string
+	OGImage        **string
+	NoIndex        *bool
 }
 
 // ArticleFilter narrows a listing.

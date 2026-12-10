@@ -175,6 +175,10 @@ var (
 	slugOpts    = validate.StrOpts{Trim: true, Max: 120, Check: slugCheck}
 	titleOpts   = validate.StrOpts{Trim: true, Min: 1, Max: titleMax}
 	bodyOpts    = validate.StrOpts{Max: bodyMax}
+	// Google shows about 60 title and 160 description characters; the
+	// limits leave room without letting a paragraph through.
+	seoTitleOpts       = validate.StrOpts{Trim: true, Max: 120}
+	seoDescriptionOpts = validate.StrOpts{Trim: true, Max: 320}
 )
 
 func parseArticleInput(f *validate.Form) ArticleInput {
@@ -191,6 +195,10 @@ func parseArticleInput(f *validate.Form) ArticleInput {
 	_, in.Excerpt = field(f, "excerpt", excerptOpts)
 	_, in.CoverImage = field(f, "cover_image_url", urlOpts)
 	_, in.PublishedAt = datetime(f, "published_at")
+	_, in.SEOTitle = field(f, "seo_title", seoTitleOpts)
+	_, in.SEODescription = field(f, "seo_description", seoDescriptionOpts)
+	_, in.OGImage = field(f, "og_image_url", urlOpts)
+	in.NoIndex = f.BoolDefault("noindex", false)
 	return in
 }
 
@@ -210,6 +218,16 @@ func parseArticlePatch(f *validate.Form) ArticlePatch {
 	if sent, v := datetime(f, "published_at"); sent {
 		p.PublishedAt = &v
 	}
+	if sent, v := field(f, "seo_title", seoTitleOpts); sent {
+		p.SEOTitle = &v
+	}
+	if sent, v := field(f, "seo_description", seoDescriptionOpts); sent {
+		p.SEODescription = &v
+	}
+	if sent, v := field(f, "og_image_url", urlOpts); sent {
+		p.OGImage = &v
+	}
+	p.NoIndex = f.Bool("noindex", validate.Rule{Optional: true})
 	return p
 }
 

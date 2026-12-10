@@ -95,6 +95,9 @@ const PUBLIC_AUTH_PREFIXES = [
   "/franchise",
   "/equipment",
   "/contact",
+  // Peta situs dan aturan crawler untuk mesin pencari.
+  "/robots.txt",
+  "/sitemap.xml",
   // Berhenti langganan newsletter; token di query adalah satu-satunya kredensial.
   "/newsletter",
   "/api/public/site",

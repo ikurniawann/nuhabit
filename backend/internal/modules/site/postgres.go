@@ -49,14 +49,15 @@ func (p Postgres) PutContent(ctx context.Context, key string, value map[string]a
 /* ── articles ────────────────────────────────────────────────────────── */
 
 const articleColumns = `id::text, slug, title, category, excerpt, cover_image_url, body_md, status, published_at, created_at, updated_at,
-	audience, member_category, pinned, branch_ids::text[]`
+	audience, member_category, pinned, branch_ids::text[], seo_title, seo_description, og_image_url, noindex`
 
 func scanArticle(row pgx.Row) (*Article, error) {
 	var a Article
 	var published *time.Time
 	var created, updated time.Time
 	if err := row.Scan(&a.ID, &a.Slug, &a.Title, &a.Category, &a.Excerpt, &a.CoverImage, &a.BodyMD, &a.Status,
-		&published, &created, &updated, &a.Audience, &a.MemberCategory, &a.Pinned, &a.BranchIDs); err != nil {
+		&published, &created, &updated, &a.Audience, &a.MemberCategory, &a.Pinned, &a.BranchIDs,
+		&a.SEOTitle, &a.SEODescription, &a.OGImage, &a.NoIndex); err != nil {
 		return nil, err
 	}
 	a.PublishedAt = httpx.NewJSTime(published)
@@ -177,10 +178,10 @@ func (p Postgres) InsertArticle(ctx context.Context, in ArticleInput, userID str
 	}
 	return write(ctx, p.db, scanArticle, `INSERT INTO site.articles
 		(slug, title, category, excerpt, cover_image_url, body_md, status, published_at, created_by, created_at, updated_at,
-		 audience, member_category, pinned, branch_ids)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14::uuid[]) RETURNING `+articleColumns,
+		 audience, member_category, pinned, branch_ids, seo_title, seo_description, og_image_url, noindex)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14::uuid[], $15, $16, $17, $18) RETURNING `+articleColumns,
 		in.Slug, in.Title, in.Category, in.Excerpt, in.CoverImage, in.BodyMD, in.Status, in.PublishedAt, userID, at,
-		audience, in.MemberCategory, in.Pinned, branches)
+		audience, in.MemberCategory, in.Pinned, branches, in.SEOTitle, in.SEODescription, in.OGImage, in.NoIndex)
 }
 
 // setList builds a SET clause from the patch fields that are set.
@@ -233,6 +234,18 @@ func (p Postgres) UpdateArticle(ctx context.Context, id string, in ArticlePatch,
 	if in.BranchIDs != nil {
 		s.args = append(s.args, *in.BranchIDs)
 		s.sets = append(s.sets, "branch_ids = $"+strconv.Itoa(len(s.args))+"::uuid[]")
+	}
+	if in.SEOTitle != nil {
+		s.add("seo_title", *in.SEOTitle)
+	}
+	if in.SEODescription != nil {
+		s.add("seo_description", *in.SEODescription)
+	}
+	if in.OGImage != nil {
+		s.add("og_image_url", *in.OGImage)
+	}
+	if in.NoIndex != nil {
+		s.add("noindex", *in.NoIndex)
 	}
 	s.add("updated_at", at)
 	s.args = append(s.args, id)
