@@ -59,13 +59,10 @@ type KPISources interface {
 // LogbookCount is a department's checked and total checklist items.
 type LogbookCount struct{ Checked, Total int }
 
-// employeeCollectors and orgCollectors are the indicator codes with an
-// automatic collector, per employee and organisation wide.
-var (
-	employeeCollectors = []string{"att_ontime", "pos_cash_variance", "logbook_compliance", "po_fulfillment",
-		"team_ontime", "pos_sales_shift", "leave_request_discipline", "att_late_ratio", "task_completion", "coach_complaint_rate"}
-	orgCollectors = []string{"leave_sla", "vendor_pay_ontime", "vendor_pay_sla", "payroll_paid_ontime", "payroll_ready_h2"}
-)
+// employeeCollectors are the indicator codes with an automatic collector
+// per employee.
+var employeeCollectors = []string{"att_ontime", "pos_cash_variance", "logbook_compliance", "po_fulfillment",
+	"team_ontime", "pos_sales_shift", "leave_request_discipline", "att_late_ratio", "task_completion", "coach_complaint_rate"}
 
 // snapshotCounts is SnapshotSummary.collectors.
 type snapshotCounts struct {
