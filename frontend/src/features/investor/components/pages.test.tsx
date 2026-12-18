@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Document, Update } from "../api";
 import { InvestorDocumentsPage } from "./documents-page";
+import { setLang } from "./language";
 import { InvestorProgressPage } from "./progress-page";
 
 const update: Update = {
@@ -42,7 +43,10 @@ async function seriousViolations(container: HTMLElement) {
 }
 
 describe("halaman investor", () => {
-  afterEach(() => vi.clearAllMocks());
+  afterEach(() => {
+    vi.clearAllMocks();
+    act(() => setLang("id"));
+  });
 
   test("Progres menampilkan update terbit beserta lampiran, bebas pelanggaran axe", async () => {
     const { container } = render(wrap(<InvestorProgressPage />));
@@ -57,6 +61,31 @@ describe("halaman investor", () => {
     expect(await screen.findByRole("table", { name: "Dokumen investor" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Unduh rencana.pdf" })).toBeInTheDocument();
     expect(screen.getByText("320 KB")).toBeInTheDocument();
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  test("pengalih bahasa mengganti teks Progres dan Dokumen ke bahasa Inggris", async () => {
+    const { container } = render(
+      wrap(
+        <>
+          <InvestorProgressPage />
+          <InvestorDocumentsPage />
+        </>
+      )
+    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Progres" })).toBeInTheDocument();
+    const english = screen.getAllByRole("button", { name: "English" })[0];
+    expect(english).toHaveAttribute("aria-pressed", "false");
+
+    act(() => english.click());
+
+    expect(screen.getByRole("heading", { level: 1, name: "Progress" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Documents" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Investor documents" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download rencana.pdf" })).toBeInTheDocument();
+    expect(screen.getByText("Thursday, 20 March 2031")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "English" })[0]).toHaveAttribute("aria-pressed", "true");
+    expect(window.localStorage.getItem("nuhabit.investor.lang")).toBe("en");
     expect(await seriousViolations(container)).toEqual([]);
   });
 });

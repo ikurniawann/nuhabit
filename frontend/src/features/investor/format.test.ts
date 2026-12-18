@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayRevenue, MonthRow } from "./api";
+import { formatters, TEXT } from "./i18n";
 import { branchSeries, changeLabel, csvFilename, fileSize, monthColumns, monthLabel, percent, streamSeries, tableCsv } from "./format";
 
 const day = (d: string, streams: Partial<DayRevenue["streams"]>, branches: Record<string, number>): DayRevenue => ({
@@ -10,6 +11,41 @@ const day = (d: string, streams: Partial<DayRevenue["streams"]>, branches: Recor
 });
 
 describe("format investor", () => {
+  it("menyediakan versi Inggris untuk bulan, persen, kolom dan ukuran berkas", () => {
+    expect(monthLabel("2031-05", "en")).toBe("May 2031");
+    expect(monthLabel("2031-12", "en")).toBe("Dec 2031");
+    expect(changeLabel(0.125, "en")).toBe("+12.5%");
+    expect(changeLabel(-0.03, "en")).toBe("-3.0%");
+    expect(fileSize(1.5 * 1024 * 1024, "en")).toBe("1.5 MB");
+    const labels = monthColumns(String, String, "en").map((c) => c.label);
+    expect(labels.slice(0, 2)).toEqual(["Month", "Revenue"]);
+    expect(labels).toContain("Credit packages");
+    expect(labels).toContain("Operating income");
+    expect(monthColumns(String, String).map((c) => c.label)).toContain("Laba operasional");
+  });
+
+  it("memformat rupiah dan tanggal dalam bahasa Inggris", () => {
+    const f = formatters("en");
+    expect(f.money(1_250_000)).toBe("Rp1,250,000");
+    expect(f.moneyCompact(112_061_000)).toBe("Rp112.06M");
+    expect(f.moneyCompact(2_033_193_300)).toBe("Rp2.03B");
+    expect(f.moneyCompact(-3_548_000)).toBe("-Rp3.55M");
+    expect(f.moneyCompact(45_000)).toBe("Rp45K");
+    expect(f.number(1234.56, 1)).toBe("1,234.6");
+    expect(f.date("2031-10-04")).toBe("4 Oct 2031");
+    expect(f.dateLong("2031-10-04")).toBe("Saturday, 4 October 2031");
+    expect(f.date(null)).toBe("-");
+  });
+
+  it("punya kunci teks yang sama di kedua bahasa", () => {
+    const keys = (o: object, prefix = ""): string[] =>
+      Object.entries(o).flatMap(([k, v]) =>
+        v && typeof v === "object" && !Array.isArray(v) ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]
+      );
+    expect(keys(TEXT.en)).toEqual(keys(TEXT.id));
+    expect(TEXT.en.months).toHaveLength(12);
+  });
+
   it("menamai bulan dalam bahasa Indonesia", () => {
     expect(monthLabel("2031-03")).toBe("Mar 2031");
     expect(monthLabel("2031-12")).toBe("Des 2031");

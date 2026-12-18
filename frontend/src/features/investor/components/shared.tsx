@@ -7,6 +7,8 @@ import { Field, TableNote } from "@/features/crm/engagement/components/shared";
 import { SELECT } from "@/features/gym/shared";
 import { zoneAbbr, zoneName } from "@/lib/timezone";
 import { INVESTOR_KEYS, investorApi, type Branch } from "../api";
+import { DEFAULT_LANG, TEXT, type Text } from "../i18n";
+import { useText } from "./language";
 
 /** Warna seri grafik investor: hijau brand lalu pasangan kontras (bukan lime di atas terang). */
 export const SERIES = [
@@ -32,10 +34,10 @@ export function useBranches() {
 }
 
 /** Zona hari laporan: zona cabang yang difilter, atau WIB untuk semua cabang. */
-export function zoneNote(branchId: string, branches: Branch[] | undefined): string {
-  if (!branchId) return "Semua cabang: hari dihitung dalam WIB (Asia/Jakarta).";
+export function zoneNote(branchId: string, branches: Branch[] | undefined, t: Text = TEXT[DEFAULT_LANG]): string {
+  if (!branchId) return t.zoneAll;
   const zone = branches?.find((b) => b.id === branchId)?.timezone;
-  return `Hari dihitung dalam ${zoneAbbr(zone)} (${zoneName(zone)}), zona cabang ini.`;
+  return t.zoneBranch(zoneAbbr(zone), zoneName(zone));
 }
 
 /** Pilihan cabang untuk halaman investor; "" berarti semua cabang. */
@@ -50,12 +52,13 @@ export function BranchFilter({
   branches: Branch[] | undefined;
   children?: React.ReactNode;
 }) {
+  const { t } = useText();
   return (
     <Card className="p-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Cabang">
+        <Field label={t.branch}>
           <select className={SELECT} value={value} onChange={(e) => onChange(e.target.value)}>
-            <option value="">Semua cabang</option>
+            <option value="">{t.allBranches}</option>
             {(branches ?? []).map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -65,7 +68,7 @@ export function BranchFilter({
         </Field>
         {children}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{zoneNote(value, branches)}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{zoneNote(value, branches, t)}</p>
     </Card>
   );
 }
@@ -86,7 +89,8 @@ export function ChartCard({ title, summary, children }: { title: string; summary
 
 /** Pesan muat atau gagal di tempat konten. */
 export function QueryState({ loading, error }: { loading: boolean; error: unknown }) {
-  if (error) return <TableNote tone="danger">{error instanceof Error ? error.message : "Gagal memuat data."}</TableNote>;
-  if (loading) return <TableNote>Memuat...</TableNote>;
+  const { t } = useText();
+  if (error) return <TableNote tone="danger">{error instanceof Error ? error.message : t.loadFailed}</TableNote>;
+  if (loading) return <TableNote>{t.loading}</TableNote>;
   return null;
 }

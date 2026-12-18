@@ -1,23 +1,22 @@
 /** Pembantu murni halaman investor: label perubahan, nama bulan, baris CSV dan seri grafik. */
 import type { ReportColumn } from "@/features/gym/reports/csv";
 import { convertToCSV } from "@/lib/utils/csv-export";
-import { STREAMS, STREAM_LABELS, type DayRevenue, type MonthRow, type Stream } from "./api";
+import { STREAMS, type DayRevenue, type MonthRow, type Stream } from "./api";
+import { DEFAULT_LANG, NUMBER_LOCALE, TEXT, type Lang } from "./i18n";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
-/** "2031-03" → "Mar 2031". */
-export function monthLabel(month: string): string {
+/** "2031-03" → "Mar 2031"; nama bulan mengikuti bahasa. */
+export function monthLabel(month: string, lang: Lang = DEFAULT_LANG): string {
   const [year, m] = month.split("-");
-  const idx = Number(m) - 1;
-  return MONTHS[idx] ? `${MONTHS[idx]} ${year}` : month;
+  const name = TEXT[lang].months[Number(m) - 1];
+  return name ? `${name} ${year}` : month;
 }
 
-/** Perubahan relatif sebagai teks "+12,5%" / "-3,0%"; null bila tidak ada pembanding. */
-export function changeLabel(change: number | null): string | null {
+/** Perubahan relatif sebagai teks "+12,5%" / "-3,0%" ("+12.5%" dalam bahasa Inggris); null bila tidak ada pembanding. */
+export function changeLabel(change: number | null, lang: Lang = DEFAULT_LANG): string | null {
   if (change === null || !Number.isFinite(change)) return null;
   const pct = Math.round(change * 1000) / 10;
   const sign = pct > 0 ? "+" : "";
-  return `${sign}${pct.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+  return `${sign}${pct.toLocaleString(NUMBER_LOCALE[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 /** Rasio 0..1 sebagai persen satu desimal (0.225 → 22.5). */
@@ -43,15 +42,19 @@ export function streamSeries(daily: DayRevenue[]): StreamPoint[] {
   });
 }
 
-/** Satu baris grafik harian per cabang; cabang tanpa id ("") menjadi "Tanpa cabang". */
-export const NO_BRANCH = "Tanpa cabang";
+/** Satu baris grafik harian per cabang; cabang tanpa id ("") memakai label noBranch. */
+export const NO_BRANCH = TEXT[DEFAULT_LANG].noBranch;
 
-export function branchSeries(daily: DayRevenue[], names: Record<string, string>): { keys: string[]; points: Record<string, number | string>[] } {
+export function branchSeries(
+  daily: DayRevenue[],
+  names: Record<string, string>,
+  noBranch: string = NO_BRANCH
+): { keys: string[]; points: Record<string, number | string>[] } {
   const keys = new Set<string>();
   const points = daily.map((d) => {
     const point: Record<string, number | string> = { day: d.day };
     for (const [id, amount] of Object.entries(d.branches)) {
-      const key = id ? (names[id] ?? id) : NO_BRANCH;
+      const key = id ? (names[id] ?? id) : noBranch;
       keys.add(key);
       point[key] = ((point[key] as number) ?? 0) + amount;
     }
@@ -63,36 +66,41 @@ export function branchSeries(daily: DayRevenue[], names: Record<string, string>)
 }
 
 /** Kolom tabel kinerja bulanan; nilai mentah untuk CSV, format di layar oleh pemanggil. */
-export function monthColumns(money: (v: number) => string, pct: (ratio: number | null) => string): ReportColumn<MonthRow>[] {
+export function monthColumns(
+  money: (v: number) => string,
+  pct: (ratio: number | null) => string,
+  lang: Lang = DEFAULT_LANG
+): ReportColumn<MonthRow>[] {
+  const c = TEXT[lang].performance.columns;
   return [
-    { label: "Bulan", value: (r) => r.month, render: (r) => monthLabel(r.month) },
-    { label: "Pendapatan", value: (r) => r.revenue.total, render: (r) => money(r.revenue.total), numeric: true },
+    { label: c.month, value: (r) => r.month, render: (r) => monthLabel(r.month, lang) },
+    { label: c.revenue, value: (r) => r.revenue.total, render: (r) => money(r.revenue.total), numeric: true },
     ...STREAMS.map(
       (s): ReportColumn<MonthRow> => ({
-        label: STREAM_LABELS[s],
+        label: TEXT[lang].streams[s],
         value: (r) => r.revenue.streams[s] ?? 0,
         render: (r) => money(r.revenue.streams[s] ?? 0),
         numeric: true,
       })
     ),
-    { label: "Pendapatan (buku)", value: (r) => r.accounting?.revenue ?? null, render: (r) => (r.accounting ? money(r.accounting.revenue) : "-"), numeric: true },
-    { label: "HPP", value: (r) => r.accounting?.cogs ?? null, render: (r) => (r.accounting ? money(r.accounting.cogs) : "-"), numeric: true },
-    { label: "Margin kotor", value: (r) => r.accounting?.gross_margin ?? null, render: (r) => pct(r.accounting?.gross_margin ?? null), numeric: true },
-    { label: "Beban operasional", value: (r) => r.accounting?.expenses ?? null, render: (r) => (r.accounting ? money(r.accounting.expenses) : "-"), numeric: true },
-    { label: "Laba operasional", value: (r) => r.accounting?.operating_income ?? null, render: (r) => (r.accounting ? money(r.accounting.operating_income) : "-"), numeric: true },
-    { label: "Member baru", value: (r) => r.members.new, numeric: true },
-    { label: "Member aktif", value: (r) => r.members.active, numeric: true },
-    { label: "Retensi", value: (r) => r.members.retention_rate, render: (r) => pct(r.members.retention_rate), numeric: true },
-    { label: "Sesi kelas", value: (r) => r.classes.sessions, numeric: true },
-    { label: "Check-in", value: (r) => r.classes.checked_in, numeric: true },
-    { label: "Isi kelas", value: (r) => r.classes.avg_fill, render: (r) => pct(r.classes.avg_fill), numeric: true },
-    { label: "Sesi PT", value: (r) => r.pt_sessions, numeric: true },
+    { label: c.bookRevenue, value: (r) => r.accounting?.revenue ?? null, render: (r) => (r.accounting ? money(r.accounting.revenue) : "-"), numeric: true },
+    { label: c.cogs, value: (r) => r.accounting?.cogs ?? null, render: (r) => (r.accounting ? money(r.accounting.cogs) : "-"), numeric: true },
+    { label: c.grossMargin, value: (r) => r.accounting?.gross_margin ?? null, render: (r) => pct(r.accounting?.gross_margin ?? null), numeric: true },
+    { label: c.expenses, value: (r) => r.accounting?.expenses ?? null, render: (r) => (r.accounting ? money(r.accounting.expenses) : "-"), numeric: true },
+    { label: c.operatingIncome, value: (r) => r.accounting?.operating_income ?? null, render: (r) => (r.accounting ? money(r.accounting.operating_income) : "-"), numeric: true },
+    { label: c.newMembers, value: (r) => r.members.new, numeric: true },
+    { label: c.activeMembers, value: (r) => r.members.active, numeric: true },
+    { label: c.retention, value: (r) => r.members.retention_rate, render: (r) => pct(r.members.retention_rate), numeric: true },
+    { label: c.classSessions, value: (r) => r.classes.sessions, numeric: true },
+    { label: c.checkins, value: (r) => r.classes.checked_in, numeric: true },
+    { label: c.classFill, value: (r) => r.classes.avg_fill, render: (r) => pct(r.classes.avg_fill), numeric: true },
+    { label: c.ptSessions, value: (r) => r.pt_sessions, numeric: true },
   ];
 }
 
 /** Ukuran berkas ringkas: 1.5 MB, 320 KB. */
-export function fileSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`;
+export function fileSize(bytes: number, lang: Lang = DEFAULT_LANG): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString(NUMBER_LOCALE[lang], { maximumFractionDigits: 1 })} MB`;
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${bytes} B`;
 }

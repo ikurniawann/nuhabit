@@ -1,21 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/ui/page-header";
 import { Field } from "@/features/crm/engagement/components/shared";
 import { ReportTable } from "@/features/gym/reports/components/report-table";
 import { SELECT } from "@/features/gym/shared";
-import { formatNumber, formatRupiah } from "@/lib/format";
 import { INVESTOR_KEYS, investorApi } from "../api";
 import { csvFilename, monthColumns, monthLabel, percent } from "../format";
 import { MemberGrowthChart, MonthlyPnlChart } from "./charts";
+import { LanguageSwitch, useText } from "./language";
 import { BranchFilter, QueryState, useBranches } from "./shared";
 
 const SPANS = [6, 12, 24] as const;
-
-const pct = (ratio: number | null) => (ratio === null ? "-" : `${formatNumber(percent(ratio), 1)}%`);
-const columns = monthColumns(formatRupiah, pct);
 
 /** Investor → Laporan Kinerja: tabel dan grafik bulanan, unduh CSV. */
 export function InvestorPerformancePage() {
@@ -28,20 +25,27 @@ export function InvestorPerformancePage() {
     placeholderData: keepPreviousData,
   });
   const d = report.data;
+  const { lang, t, f } = useText();
+  const p = t.performance;
+  const columns = useMemo(
+    () => monthColumns(f.money, (ratio) => (ratio === null ? "-" : `${f.number(percent(ratio), 1)}%`), lang),
+    [f, lang]
+  );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" lang={lang}>
       <PageHeader
-        kicker="Investor"
-        title="Laporan Kinerja"
-        description={d ? `Per bulan, ${monthLabel(d.months[0]?.month ?? d.from.slice(0, 7))} s.d. ${monthLabel(d.to.slice(0, 7))}. Angka buku mengikuti jurnal yang sudah diposting.` : "Memuat laporan..."}
+        kicker={t.kicker}
+        title={p.title}
+        description={d ? p.description(monthLabel(d.months[0]?.month ?? d.from.slice(0, 7), lang), monthLabel(d.to.slice(0, 7), lang)) : p.loading}
+        actions={<LanguageSwitch />}
       />
       <BranchFilter value={branchId} onChange={setBranchId} branches={branches.data}>
-        <Field label="Rentang">
+        <Field label={p.range}>
           <select className={SELECT} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
             {SPANS.map((n) => (
               <option key={n} value={n}>
-                {n} bulan terakhir
+                {p.lastMonths(n)}
               </option>
             ))}
           </select>
@@ -55,13 +59,14 @@ export function InvestorPerformancePage() {
             <MemberGrowthChart months={d.months} />
           </div>
           <ReportTable
-            title="Kinerja per bulan"
-            description="Pendapatan dari penjualan paket, pass, PT dan toko; margin dan beban dari buku; retensi adalah member bulan lalu yang kembali bulan ini."
+            title={p.tableTitle}
+            description={p.tableDescription}
+            empty={p.empty}
             rows={d.months}
             columns={columns}
             rowKey={(r) => r.month}
-            csvName="kinerja"
-            filename={csvFilename("kinerja", d.from, d.to)}
+            csvName={p.csvName}
+            filename={csvFilename(p.csvName, d.from, d.to)}
             period={{ from: d.from, to: d.to }}
           />
         </>
