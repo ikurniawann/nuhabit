@@ -51,6 +51,8 @@ type Entry struct {
 type Lot struct {
 	ID        string
 	PackageID string
+	// CoachID is the trainer a PT package was sold for; "" works with any.
+	CoachID   string
 	Credits   int
 	ExpiresAt time.Time
 	CreatedAt time.Time
@@ -231,8 +233,10 @@ type Allocation struct {
 // earliest expiry within a width, then unrestricted lots earliest expiry
 // first. A narrow lot pays before a wide one so the wide lot stays for the
 // classes only it covers. An empty classTypeID (class unknown) takes any
-// live lot, earliest expiry first.
-func usableLots(remainders []LotRemainder, coverage map[string][]string, classTypeID string, now time.Time) []LotRemainder {
+// live lot, earliest expiry first. With a coachID, lots sold for that trainer
+// pay first and lots of another trainer last: booking already checked the
+// trainer (PayableCoaches), so a substitute's session still draws the original lot.
+func usableLots(remainders []LotRemainder, coverage map[string][]string, classTypeID, coachID string, now time.Time) []LotRemainder {
 	var restricted, open []LotRemainder
 	for _, r := range remainders {
 		if r.Remaining <= 0 || !r.Lot.ExpiresAt.After(now) {
@@ -256,24 +260,29 @@ func usableLots(remainders []LotRemainder, coverage map[string][]string, classTy
 	sort.SliceStable(restricted, func(i, j int) bool {
 		return len(coverage[restricted[i].Lot.PackageID]) < len(coverage[restricted[j].Lot.PackageID])
 	})
-	return append(restricted, open...)
+	usable := append(restricted, open...)
+	if coachID != "" {
+		sort.SliceStable(usable, func(i, j int) bool { return coachRank(usable[i].Lot, coachID) < coachRank(usable[j].Lot, coachID) })
+	}
+	return usable
 }
 
 // UsableBalance is the credits that may pay for a class of classTypeID.
 func UsableBalance(remainders []LotRemainder, coverage map[string][]string, classTypeID string, now time.Time) int {
 	sum := 0
-	for _, r := range usableLots(remainders, coverage, classTypeID, now) {
+	for _, r := range usableLots(remainders, coverage, classTypeID, "", now) {
 		sum += r.Remaining
 	}
 	return sum
 }
 
-// AllocateDeduction splits amount over the lots usable for classTypeID;
+// AllocateDeduction splits amount over the lots usable for classTypeID with
+// coachID ("" for a class);
 // ok=false when they hold less than amount.
-func AllocateDeduction(remainders []LotRemainder, coverage map[string][]string, classTypeID string, amount int, now time.Time) ([]Allocation, bool) {
+func AllocateDeduction(remainders []LotRemainder, coverage map[string][]string, classTypeID, coachID string, amount int, now time.Time) ([]Allocation, bool) {
 	var out []Allocation
 	left := amount
-	for _, r := range usableLots(remainders, coverage, classTypeID, now) {
+	for _, r := range usableLots(remainders, coverage, classTypeID, coachID, now) {
 		if left == 0 {
 			break
 		}

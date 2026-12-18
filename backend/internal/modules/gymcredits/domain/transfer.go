@@ -37,6 +37,7 @@ const (
 	TransferMonthlyCap TransferProblem = "monthly_cap"
 	TransferReserved   TransferProblem = "reserved"
 	TransferDisabled   TransferProblem = "disabled"
+	TransferCoachLot   TransferProblem = "coach_lot"
 )
 
 // TransferProblemMessages are the user-facing messages per problem.
@@ -50,10 +51,12 @@ var TransferProblemMessages = map[TransferProblem]string{
 	TransferMonthlyCap: "Batas transfer kredit bulan ini sudah tercapai.",
 	TransferReserved:   "Kredit ini sudah dipesan untuk booking kelas mendatang. Batalkan booking dulu atau kirim lebih sedikit.",
 	TransferDisabled:   "Transfer kredit antar member belum diaktifkan.",
+	TransferCoachLot:   "Kredit PT terikat ke trainer dan tidak bisa dikirim ke member lain.",
 }
 
 // PlanTransfer picks the lots a transfer draws from. With picks, each names
-// a live lot with enough credits left (a lot named twice adds up). Without
+// a live lot with enough credits left (a lot named twice adds up). Lots sold
+// for a trainer stay with the member who agreed to that trainer. Without
 // picks, credits come from the live lots earliest expiry first. The result
 // follows the order of remainders.
 func PlanTransfer(remainders []LotRemainder, picks []TransferPick, credits int, now time.Time) ([]TransferLot, TransferProblem) {
@@ -81,6 +84,8 @@ func PlanTransfer(remainders []LotRemainder, picks []TransferPick, credits int, 
 			}
 			found++
 			switch {
+			case r.Lot.CoachID != "":
+				return nil, TransferCoachLot
 			case !r.Lot.ExpiresAt.After(now):
 				return nil, TransferLotLapsed
 			case r.Remaining < n:
@@ -98,7 +103,7 @@ func PlanTransfer(remainders []LotRemainder, picks []TransferPick, credits int, 
 		if left == 0 {
 			break
 		}
-		if r.Remaining <= 0 || !r.Lot.ExpiresAt.After(now) {
+		if r.Remaining <= 0 || !r.Lot.ExpiresAt.After(now) || r.Lot.CoachID != "" {
 			continue
 		}
 		take := min(r.Remaining, left)

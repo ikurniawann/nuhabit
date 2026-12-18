@@ -75,6 +75,8 @@ export interface RawLot {
   id: string;
   package_id: string | null;
   package_name: string | null;
+  /** Trainer a PT package is for; null on every other lot. */
+  coach_name?: string | null;
   credits: number;
   remaining: number;
   expires_at: string;
@@ -178,6 +180,7 @@ export interface SessionView {
     timezone?: string;
   };
   classTypeName: string;
+  description: string;
   branchName: string;
   coachName: string;
   spotsLeft: number;
@@ -207,6 +210,7 @@ export interface BookingView {
 export interface MyPackageView {
   lotId: string;
   name: string;
+  coachName: string | null;
   credits: number;
   purchasedAt: string;
   expiresAt: string;
@@ -311,6 +315,7 @@ export function toSessionView(raw: RawSession, catalog: RawCatalog | undefined):
       timezone: raw.timezone,
     },
     classTypeName: raw.class_type_name,
+    description: catalog?.class_types.find((c) => c.id === raw.class_type_id)?.description ?? '',
     branchName: branchNameOf(catalog, raw.branch_id),
     coachName: raw.coach_name ?? '',
     spotsLeft: raw.seats_left,
@@ -422,6 +427,7 @@ export function toWalletView(raw: RawWallet, catalog: RawCatalog | undefined): W
       return {
         lotId: lot.id,
         name: lot.package_name ?? 'Bonus credits',
+        coachName: lot.coach_name ?? null,
         credits: lot.credits,
         purchasedAt: lot.created_at,
         expiresAt: lot.expires_at,

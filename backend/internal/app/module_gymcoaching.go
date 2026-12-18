@@ -2,14 +2,17 @@ package app
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"nuhabit/backend/internal/modules/gymcoaching"
 	coachingdomain "nuhabit/backend/internal/modules/gymcoaching/domain"
 	"nuhabit/backend/internal/modules/gymcredits"
+	creditsdomain "nuhabit/backend/internal/modules/gymcredits/domain"
 	"nuhabit/backend/internal/modules/gymscheduling"
 	scheddomain "nuhabit/backend/internal/modules/gymscheduling/domain"
 	"nuhabit/backend/internal/platform/database"
+	"nuhabit/backend/internal/platform/httpx"
 	"nuhabit/backend/internal/platform/members"
 	"nuhabit/backend/internal/platform/module"
 )
@@ -35,7 +38,7 @@ func coachingPorts(d module.Deps) gymcoaching.Ports { return coachingPortsOn(d, 
 func coachingPortsOn(d module.Deps, db gymcredits.DB) gymcoaching.Ports {
 	credits := coachingCredits{svc: gymcredits.NewDefaultService(d, db)}
 	return gymcoaching.Ports{
-		Credits: credits, Passes: credits, Rules: credits, Schedule: coachingSchedule{}, Notifier: coachingNotifier{},
+		Credits: credits, Packages: credits, Passes: credits, Rules: credits, Schedule: coachingSchedule{}, Notifier: coachingNotifier{},
 		Staff: newCoachingStaff(d),
 	}
 }
@@ -49,9 +52,10 @@ func coachingService(d module.Deps) *gymcoaching.Service {
 type coachingCredits struct{ svc *gymcredits.Service }
 
 var (
-	_ gymcoaching.Credits     = coachingCredits{}
-	_ gymcoaching.Passes      = coachingCredits{}
-	_ gymcoaching.RulesSource = coachingCredits{}
+	_ gymcoaching.Credits      = coachingCredits{}
+	_ gymcoaching.PackageSales = coachingCredits{}
+	_ gymcoaching.Passes       = coachingCredits{}
+	_ gymcoaching.RulesSource  = coachingCredits{}
 )
 
 func (c coachingCredits) UsableBalance(ctx context.Context, q database.Querier, customerID, classTypeID string) (int, error) {
@@ -59,9 +63,47 @@ func (c coachingCredits) UsableBalance(ctx context.Context, q database.Querier, 
 	return n, creditErr(err)
 }
 
+func (c coachingCredits) PayableCoaches(ctx context.Context, q database.Querier, customerID string, pending []gymcoaching.PTDemand, next gymcoaching.PTDemand, coachIDs []string) ([]string, error) {
+	demands := make([]creditsdomain.Demand, len(pending))
+	for i, d := range pending {
+		demands[i] = creditsdomain.Demand{ClassTypeID: d.ClassTypeID, CoachID: d.CoachID, Credits: d.Credits}
+	}
+	ids, err := c.svc.PayableCoaches(ctx, q, customerID, demands, creditsdomain.Demand{ClassTypeID: next.ClassTypeID, Credits: next.Credits}, coachIDs)
+	return ids, creditErr(err)
+}
+
+func (c coachingCredits) PTPackages(ctx context.Context, q database.Querier, branchID *string) ([]gymcoaching.PTPackage, error) {
+	list, err := c.svc.PTPackages(ctx, q, branchID)
+	out := make([]gymcoaching.PTPackage, len(list))
+	for i, p := range list {
+		out[i] = gymcoaching.PTPackage(p)
+	}
+	return out, err
+}
+
+// SellPTPackage keeps the rule's code: the desk reads SHIFT_REQUIRED.
+func (c coachingCredits) SellPTPackage(ctx context.Context, q database.Querier, in gymcoaching.PTSale) (string, error) {
+	p, err := c.svc.SellPackageTx(ctx, q, gymcredits.FrontDeskSale{
+		CustomerID: in.CustomerID, PackageID: in.PackageID, CoachID: &in.CoachID, BranchID: in.BranchID, CashierID: in.CashierID,
+		PaymentMethod: in.PaymentMethod, DiscountIdr: in.DiscountIdr, VoucherCode: in.VoucherCode, Note: in.Note,
+	})
+	var ce *gymcredits.Error
+	if errors.As(err, &ce) {
+		return "", httpx.Coded(ce.Status, ce.Code, ce.Message, ce.Params)
+	}
+	if err != nil {
+		return "", err
+	}
+	return p.ID, nil
+}
+
+func (c coachingCredits) MovePTPurchase(ctx context.Context, q database.Querier, purchaseID, coachID string) error {
+	return c.svc.MovePTPurchase(ctx, q, purchaseID, coachID)
+}
+
 func (c coachingCredits) Deduct(ctx context.Context, q database.Querier, m gymcoaching.CreditMove) (bool, error) {
 	ok, _, err := c.svc.Deduct(ctx, q, gymcredits.CreditMove{
-		CustomerID: m.CustomerID, Amount: m.Amount, ClassTypeID: m.ClassTypeID, SourceType: m.SourceType,
+		CustomerID: m.CustomerID, Amount: m.Amount, ClassTypeID: m.ClassTypeID, CoachID: m.CoachID, SourceType: m.SourceType,
 		SourceID: m.SourceID, IdempotencyKey: m.IdempotencyKey, Note: m.Note,
 	})
 	return ok, creditErr(err)

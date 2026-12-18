@@ -9,6 +9,7 @@ import { joinDot } from "../lib/classes-view";
 import { fill, useT } from "../lib/i18n";
 import { m } from "../lib/links";
 import { PT_STATUS, useCancelPt, useMyPtSessions, usePtOptions, type PtSession } from "../lib/queries-coaching";
+import { PtOrders } from "./pt-orders";
 import { EmptyState, Spinner, StatusBadge, formatDayTime } from "../ui";
 
 const isOpen = (s: PtSession) => s.status === "requested" || s.status === "confirmed";
@@ -68,17 +69,17 @@ export function PtPage() {
               </div>
             ))}
           </div>
-          {options.class_types.every((ct) => ct.credits_available === 0) ? (
-            <Link href={m("/wallet")} className="relative mt-3 inline-block text-sm font-bold text-white underline">
-              {t("Buy a PT package →")}
-            </Link>
-          ) : null}
+          <Link href={m("/pt/package")} className="relative mt-3 inline-block text-sm font-bold text-white underline">
+            {t("Buy a PT package →")}
+          </Link>
         </div>
       ) : null}
 
       <Link href={m("/pt/book")} className="nh-btn-brand">
         <Dumbbell size={18} /> {t("Book a PT session")}
       </Link>
+
+      <PtOrders />
 
       {message ? (
         <div

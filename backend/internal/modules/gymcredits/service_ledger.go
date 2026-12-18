@@ -97,6 +97,7 @@ type CreditMove struct {
 	CustomerID     string
 	Amount         int
 	ClassTypeID    string
+	CoachID        string // trainer of a PT session
 	SourceType     string
 	SourceID       string
 	IdempotencyKey string
@@ -153,7 +154,7 @@ func (s *Service) Deduct(ctx context.Context, q database.Querier, in CreditMove)
 		return false, 0, err
 	}
 	remainders := domain.LotRemainders(state.lots, state.entries)
-	allocations, enough := domain.AllocateDeduction(remainders, coverage, classTypeID, in.Amount, now)
+	allocations, enough := domain.AllocateDeduction(remainders, coverage, classTypeID, in.CoachID, in.Amount, now)
 	if !enough {
 		return false, 0, nil
 	}
@@ -224,6 +225,7 @@ type Grant struct {
 	ExpiresAt      time.Time
 	PackageID      string
 	PurchaseID     string
+	CoachID        string
 	SourceType     string
 	SourceID       string
 	Note           string
@@ -244,7 +246,7 @@ func (s *Service) GrantCredits(ctx context.Context, q database.Querier, g Grant)
 		}
 	}
 	lotID, err = s.repo.InsertLot(ctx, q, NewLot{
-		CustomerID: g.CustomerID, PackageID: g.PackageID, PurchaseID: g.PurchaseID, Credits: g.Credits, ExpiresAt: g.ExpiresAt,
+		CustomerID: g.CustomerID, PackageID: g.PackageID, PurchaseID: g.PurchaseID, CoachID: g.CoachID, Credits: g.Credits, ExpiresAt: g.ExpiresAt,
 	})
 	if err != nil {
 		return "", "", err
@@ -305,7 +307,7 @@ func (s *Service) Adjust(ctx context.Context, q database.Querier, customerID str
 		return nil, err
 	}
 	remainders := domain.LotRemainders(state.lots, state.entries)
-	allocations, enough := domain.AllocateDeduction(remainders, coverage, "", -amount, now)
+	allocations, enough := domain.AllocateDeduction(remainders, coverage, "", "", -amount, now)
 	if !enough {
 		// Credits outside any live lot (a legacy pool): the entry stays unpinned.
 		allocations = []domain.Allocation{{Credits: -amount}}
@@ -405,6 +407,10 @@ func (s *Service) Wallet(ctx context.Context, q database.Querier, customerID str
 	if err != nil {
 		return nil, err
 	}
+	coaches, err := s.repo.LotCoachNames(ctx, q, customerID)
+	if err != nil {
+		return nil, err
+	}
 	recent, err := s.repo.RecentEntries(ctx, q, customerID, entryLimit)
 	if err != nil {
 		return nil, err
@@ -433,6 +439,9 @@ func (s *Service) Wallet(ctx context.Context, q database.Querier, customerID str
 			if name, ok := names[pkg]; ok {
 				v.PackageName = &name
 			}
+		}
+		if name, ok := coaches[r.Lot.ID]; ok {
+			v.CoachName = &name
 		}
 		return v
 	}

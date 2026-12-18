@@ -31,6 +31,7 @@ type Q = database.Querier
 type CreditMove struct {
 	CustomerID     string
 	ClassTypeID    string
+	CoachID        string
 	Amount         int
 	SourceType     string
 	SourceID       string
@@ -42,8 +43,19 @@ type CreditMove struct {
 type Credits interface {
 	// UsableBalance is the credits that may pay for classTypeID.
 	UsableBalance(ctx context.Context, q Q, customerID, classTypeID string) (int, error)
+	// PayableCoaches returns the coachIDs whose session (next) the member's
+	// credits can pay for on top of the pending ones. A PT package is sold
+	// for one trainer, so the answer differs per coach.
+	PayableCoaches(ctx context.Context, q Q, customerID string, pending []PTDemand, next PTDemand, coachIDs []string) ([]string, error)
 	// Deduct charges idempotently; false means the usable credits were short.
 	Deduct(ctx context.Context, q Q, m CreditMove) (bool, error)
+}
+
+// PTDemand is what one PT session will draw from the wallet.
+type PTDemand struct {
+	ClassTypeID string
+	CoachID     string
+	Credits     int
 }
 
 // ActivePass is a membership pass covering one instant (owned by
@@ -97,6 +109,7 @@ type StaffNotifier interface {
 // Ports are the adapters internal/app wires in.
 type Ports struct {
 	Credits  Credits
+	Packages PackageSales
 	Passes   Passes
 	Rules    RulesSource
 	Schedule Schedule

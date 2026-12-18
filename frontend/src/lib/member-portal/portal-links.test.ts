@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLowBalance } from "./balance";
 import { isPortalLink, linkForNotificationType, parsePortalLink, portalUrl } from "./links";
-
-describe("isLowBalance", () => {
-  it("hanya bila 0 < saldo < ambang dan ambang aktif", () => {
-    expect(isLowBalance(20_000, 50_000)).toBe(true);
-    expect(isLowBalance(50_000, 50_000)).toBe(false);
-    expect(isLowBalance(0, 50_000)).toBe(false);
-    expect(isLowBalance(20_000, 0)).toBe(false);
-    expect(isLowBalance(-5_000, 50_000)).toBe(false);
-  });
-});
 
 describe("parsePortalLink", () => {
   it("mengenal tab portal dan promo:<kode>", () => {

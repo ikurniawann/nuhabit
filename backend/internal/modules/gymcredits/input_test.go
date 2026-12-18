@@ -69,7 +69,7 @@ func TestSellSchemaMessages(t *testing.T) {
 		`{"package_id":"` + uuidOK + `","payment_method":"cash","discount_idr":-1}`:                         "Too small: expected number to be >=0",
 		`{"package_id":"` + uuidOK + `","payment_method":"cash","branch_id":"x"}`:                           "Invalid UUID",
 		`{"package_id":"` + uuidOK + `","payment_method":"cash","note":"` + strings.Repeat("a", 301) + `"}`: "Too big: expected string to have <=300 characters",
-		`{"package_id":"` + uuidOK + `","payment_method":"x"}`:                                              `Invalid option: expected one of "cash"|"card"|"transfer"|"qris"|"ark_coin"|"complimentary"`,
+		`{"package_id":"` + uuidOK + `","payment_method":"x"}`:                                              `Invalid option: expected one of "cash"|"card"|"transfer"|"qris"|"complimentary"`,
 	}
 	for body, want := range cases {
 		_, err := parseSell(decodeBody(t, body))
@@ -139,7 +139,7 @@ func TestMemberPurchaseSchema(t *testing.T) {
 	for body, want := range map[string]string{
 		`{}`:                              "Invalid input: expected string, received undefined",
 		`{"package_id":"nope"}`:           "Pilih paket",
-		`{"package_id":"` + uuidOK + `"}`: `Invalid option: expected one of "qris"|"ark_coin"|"invoice"`,
+		`{"package_id":"` + uuidOK + `"}`: `Invalid option: expected one of "qris"|"invoice"`,
 		`{"package_id":"` + uuidOK + `","method":"invoice","branch_id":"x"}`: "Cabang tidak valid",
 	} {
 		_, err := parseMemberPurchase(decodeBody(t, body))

@@ -41,6 +41,7 @@ export const CLASSES_ID: Record<string, string> = {
   "Read and sign the waiver": "Baca dan setujui waiver",
   "{n} min": "{n} menit",
   "{min} min · {cost} cr": "{min} menit · {cost} kr",
+  "Booking confirmed": "Booking terkonfirmasi",
   "You're in! See you at the studio.": "Kamu terdaftar! Sampai jumpa di studio.",
   "Class is full - you're #{n} on the waitlist.": "Kelas penuh - kamu urutan #{n} di daftar tunggu.",
   "Booking failed.": "Pemesanan gagal.",
@@ -130,6 +131,8 @@ export const CLASSES_ID: Record<string, string> = {
   "Renews before it ends, paid with": "Diperpanjang sebelum berakhir, dibayar dengan",
   "Off - your pass ends on": "Mati - pass berakhir pada",
   "Online invoice": "Invoice online",
+  "Card, VA, e-wallet": "Kartu, VA, e-wallet",
+  "Valid for": "Masa berlaku",
   "Saved method": "Metode tersimpan",
   "Link a payment method": "Tautkan metode pembayaran",
   "Auto-renew was turned off after the renewal payment failed.":

@@ -5,9 +5,11 @@ import (
 )
 
 // Demand is what one booking will draw from the ledger at check-in: Credits
-// for a class of ClassTypeID that starts At.
+// for a class of ClassTypeID that starts At. CoachID is the trainer of a PT
+// session (PayableCoaches); CanCover does not read it.
 type Demand struct {
 	ClassTypeID string
+	CoachID     string
 	Credits     int
 	At          time.Time
 }

@@ -35,14 +35,14 @@ func (Postgres) LockMemberCredits(ctx context.Context, q database.Querier, custo
 
 func (Postgres) Lots(ctx context.Context, q database.Querier, customerID string) ([]domain.Lot, error) {
 	rows, err := q.Query(ctx,
-		`SELECT id, package_id, credits, expires_at, created_at FROM gym.credit_lots WHERE customer_id = $1`, customerID)
+		`SELECT id, package_id, COALESCE(coach_id::text, ''), credits, expires_at, created_at FROM gym.credit_lots WHERE customer_id = $1`, customerID)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Lot, error) {
 		var l domain.Lot
 		var pkg *string
-		err := row.Scan(&l.ID, &pkg, &l.Credits, &l.ExpiresAt, &l.CreatedAt)
+		err := row.Scan(&l.ID, &pkg, &l.CoachID, &l.Credits, &l.ExpiresAt, &l.CreatedAt)
 		l.PackageID = deref(pkg)
 		l.ExpiresAt = l.ExpiresAt.Truncate(time.Millisecond)
 		l.CreatedAt = l.CreatedAt.Truncate(time.Millisecond)
@@ -99,9 +99,9 @@ func (Postgres) EntryIDByKey(ctx context.Context, q database.Querier, key string
 func (Postgres) InsertLot(ctx context.Context, q database.Querier, l NewLot) (string, error) {
 	var id string
 	err := q.QueryRow(ctx,
-		`INSERT INTO gym.credit_lots (customer_id, package_id, purchase_id, credits, expires_at, source_lot_id)
-		 VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-		l.CustomerID, null(l.PackageID), null(l.PurchaseID), l.Credits, l.ExpiresAt, null(l.SourceLotID),
+		`INSERT INTO gym.credit_lots (customer_id, package_id, purchase_id, credits, expires_at, source_lot_id, coach_id)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+		l.CustomerID, null(l.PackageID), null(l.PurchaseID), l.Credits, l.ExpiresAt, null(l.SourceLotID), null(l.CoachID),
 	).Scan(&id)
 	return id, err
 }
@@ -155,6 +155,22 @@ SELECT $1, array_agg(id::text) FROM gym.class_types WHERE is_personal HAVING cou
 
 func (Postgres) PackageNames(ctx context.Context, q database.Querier) (map[string]string, error) {
 	rows, err := q.Query(ctx, `SELECT id, name FROM gym.credit_packages`)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	var id, name string
+	_, err = pgx.ForEachRow(rows, []any{&id, &name}, func() error {
+		out[id] = name
+		return nil
+	})
+	return out, err
+}
+
+// LotCoachNames maps the member's lots sold for a trainer to that trainer.
+func (Postgres) LotCoachNames(ctx context.Context, q database.Querier, customerID string) (map[string]string, error) {
+	rows, err := q.Query(ctx, `SELECT l.id::text, c.name FROM gym.credit_lots l JOIN gym.coaches c ON c.id = l.coach_id
+		  WHERE l.customer_id = $1`, customerID)
 	if err != nil {
 		return nil, err
 	}
@@ -308,12 +324,17 @@ func (Postgres) PurchaseBooks(ctx context.Context, q database.Querier, id string
 	return company, localtime.Zone(zone), err
 }
 
+// sellsPT says credit package p names a personal training class type. Such a
+// package is sold at the studio for one trainer, never online.
+const sellsPT = `(p.kind = 'credits' AND EXISTS (SELECT 1 FROM gym.class_types ct
+	WHERE ct.is_personal AND ct.id = ANY (p.applicable_class_type_ids)))`
+
 func (Postgres) PackageForPurchase(ctx context.Context, q database.Querier, id string) (*PackageForPurchase, error) {
 	var p PackageForPurchase
 	err := q.QueryRow(ctx,
-		`SELECT id, status, kind, credits, price_idr::float AS price_idr, purchase_limit_per_member, branch_id
-		   FROM gym.credit_packages WHERE id = $1`, id,
-	).Scan(&p.ID, &p.Status, &p.Kind, &p.Credits, &p.PriceIdr, &p.PurchaseLimitPerMember, &p.BranchID)
+		`SELECT id, status, kind, credits, price_idr::float AS price_idr, purchase_limit_per_member, branch_id, `+sellsPT+`
+		   FROM gym.credit_packages p WHERE id = $1`, id,
+	).Scan(&p.ID, &p.Status, &p.Kind, &p.Credits, &p.PriceIdr, &p.PurchaseLimitPerMember, &p.BranchID, &p.SellsPT)
 	if database.IsNoRows(err) {
 		return nil, nil
 	}
@@ -358,10 +379,10 @@ func (Postgres) InsertPurchase(ctx context.Context, q database.Querier, p NewPur
 	err := q.QueryRow(ctx,
 		`INSERT INTO gym.credit_purchases
 		   (customer_id, package_id, credits, price_idr, discount_idr, total_idr, channel, payment_method, branch_id, note, created_by,
-		    pos_shift_id)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+		    pos_shift_id, coach_id)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
 		p.CustomerID, p.PackageID, p.Credits, p.PriceIdr, p.DiscountIdr, p.TotalIdr, p.Channel, p.PaymentMethod,
-		p.BranchID, p.Note, p.CreatedBy, p.PosShiftID,
+		p.BranchID, p.Note, p.CreatedBy, p.PosShiftID, p.CoachID,
 	).Scan(&id)
 	return id, err
 }
@@ -370,7 +391,7 @@ const purchaseSelect = `SELECT p.id, p.customer_id, p.package_id, pk.name AS pac
        p.price_idr::float AS price_idr, p.discount_idr::float AS discount_idr, p.total_idr::float AS total_idr,
        p.channel, p.payment_method, p.status, p.external_id, p.payment_meta, p.branch_id, p.note,
        p.paid_at, p.refunded_at, p.refunded_idr::float AS refunded_idr, p.created_by, p.created_at,
-       p.receipt_number, p.pos_shift_id, p.refund_shift_id, sh.shift_number
+       p.receipt_number, p.pos_shift_id, p.refund_shift_id, sh.shift_number, p.coach_id::text
   FROM gym.credit_purchases p JOIN gym.credit_packages pk ON pk.id = p.package_id
   LEFT JOIN pos.pos_shifts sh ON sh.id = p.pos_shift_id`
 
@@ -381,7 +402,7 @@ func scanPurchase(row pgx.CollectableRow) (Purchase, error) {
 	err := row.Scan(&p.ID, &p.CustomerID, &p.PackageID, &p.PackageName, &p.Kind, &p.Credits, &p.ValidityDays, &p.PriceIdr, &p.DiscountIdr,
 		&p.TotalIdr, &p.Channel, &p.PaymentMethod, &p.Status, &p.ExternalID, &p.PaymentMeta, &p.BranchID, &p.Note,
 		&paidAt, &refundedAt, &p.RefundedIdr, &p.CreatedBy, &createdAt,
-		&p.ReceiptNumber, &p.PosShiftID, &p.RefundShiftID, &p.ShiftNumber)
+		&p.ReceiptNumber, &p.PosShiftID, &p.RefundShiftID, &p.ShiftNumber, &p.CoachID)
 	p.PaidAt, p.RefundedAt, p.CreatedAt = jsTimePtr(paidAt), jsTimePtr(refundedAt), JSTime(createdAt)
 	return p, err
 }
@@ -781,7 +802,8 @@ func (Postgres) Packages(ctx context.Context, q database.Querier) ([]PackageRow,
 		        p.status, p.sort_order, p.created_at, p.updated_at,
 		        (SELECT count(*)::int FROM gym.credit_purchases cp WHERE cp.package_id = p.id AND cp.status = 'paid') AS sold_count,
 		        EXISTS (SELECT 1 FROM gym.credit_purchases cp WHERE cp.package_id = p.id)
-		          OR EXISTS (SELECT 1 FROM gym.credit_lots l WHERE l.package_id = p.id) AS referenced
+		          OR EXISTS (SELECT 1 FROM gym.credit_lots l WHERE l.package_id = p.id) AS referenced,
+		        `+sellsPT+` AS sells_pt
 		   FROM gym.credit_packages p
 		  ORDER BY (p.status = 'archived'), p.sort_order, p.price_idr`)
 	if err != nil {
@@ -792,7 +814,7 @@ func (Postgres) Packages(ctx context.Context, q database.Querier) ([]PackageRow,
 		var createdAt, updatedAt time.Time
 		err := row.Scan(&p.ID, &p.Name, &p.Description, &p.Kind, &p.Credits, &p.PriceIdr, &p.ValidityDays,
 			&p.PurchaseLimitPerMember, &p.ApplicableClassTypeIDs, &p.BranchID, &p.IsPublic, &p.Badge, &p.CoversPersonal, &p.BranchPrices,
-			&p.Status, &p.SortOrder, &createdAt, &updatedAt, &p.SoldCount, &p.Referenced)
+			&p.Status, &p.SortOrder, &createdAt, &updatedAt, &p.SoldCount, &p.Referenced, &p.SellsPT)
 		p.CreatedAt, p.UpdatedAt = JSTime(createdAt), JSTime(updatedAt)
 		return p, err
 	})
@@ -806,7 +828,7 @@ func (Postgres) ActivePackages(ctx context.Context, q database.Querier) ([]Porta
 	rows, err := q.Query(ctx,
 		`SELECT id, name, description, kind, credits, price_idr::float AS price_idr, validity_days,
 		        purchase_limit_per_member, applicable_class_type_ids::text[], branch_id, badge, covers_personal, status
-		   FROM gym.credit_packages WHERE status = 'active' ORDER BY sort_order, price_idr`)
+		   FROM gym.credit_packages p WHERE status = 'active' AND NOT `+sellsPT+` ORDER BY sort_order, price_idr`)
 	if err != nil {
 		return nil, err
 	}
@@ -824,7 +846,7 @@ func (Postgres) PublicPackages(ctx context.Context, q database.Querier, branchID
 		        COALESCE(bp.price_idr, p.price_idr)::float AS price_idr, p.badge, p.sort_order
 		   FROM gym.credit_packages p
 		   LEFT JOIN gym.package_branch_prices bp ON bp.package_id = p.id AND bp.branch_id = $1::uuid
-		  WHERE p.status = 'active' AND p.is_public AND (p.branch_id IS NULL OR p.branch_id = $1::uuid)
+		  WHERE p.status = 'active' AND p.is_public AND NOT `+sellsPT+` AND (p.branch_id IS NULL OR p.branch_id = $1::uuid)
 		  ORDER BY p.sort_order, p.price_idr`, branchID)
 	if err != nil {
 		return nil, err

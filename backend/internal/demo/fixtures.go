@@ -21,8 +21,9 @@ type rowSet struct{ table, where string }
 var fixtures = []rowSet{
 	{"auth.users", fixtureEmails},
 	{"configuration.users", fixtureEmails},
-	{"pos.pos_customers", `phone ~ '^0812000000[0-9]{2}$' OR phone = '081200000999' OR phone LIKE '08999000%'
-		OR lower(email) LIKE '%@nuhabit.test' OR lower(email) LIKE '%@example.test'`},
+	// A paid order may not lose its purchase, so orders go before the purchases.
+	{"gym.pt_package_orders", `customer_id IN (SELECT id FROM pos.pos_customers WHERE ` + fixtureCustomers + `)`},
+	{"pos.pos_customers", fixtureCustomers},
 	{"hris.employees", `nip IN ('DEMO-COACH', 'E2E-STAFF') OR nip LIKE 'BCD-%' OR lower(email) LIKE '%@nuhabit.test' OR lower(email) LIKE '%@bcdcoffee.id'`},
 	{"gym.coaches", `lower(name) = 'demo coach'`},
 	{"item.products", `kode LIKE 'E2E-%'`},
@@ -37,6 +38,9 @@ var fixtures = []rowSet{
 	{"promo.promo_codes", `code LIKE 'E2E%'`},
 	{"promo.promo_campaigns", `name LIKE 'E2E%'`},
 }
+
+const fixtureCustomers = `(phone ~ '^0812000000[0-9]{2}$' OR phone = '081200000999' OR phone LIKE '08999000%'
+	OR lower(email) LIKE '%@nuhabit.test' OR lower(email) LIKE '%@example.test')`
 
 const fixtureEmails = `(lower(email) LIKE 'demo-%@nuhabit.test' OR lower(email) LIKE 'e2e-%@nuhabit.test'
 	OR lower(email) IN ('demo@sulu.id', 'demo@suluapparel.id', 'apparel@arkivworld.com')) AND ` + notSuperAdmin

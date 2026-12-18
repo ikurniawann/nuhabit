@@ -47,11 +47,14 @@ function PtBook() {
   const request = useRequestPt();
   const reschedule = useReschedulePt();
 
+  const type = options?.class_types.find((ct) => ct.id === (moving?.class_type_id ?? typeId)) ?? options?.class_types[0];
   // Days and slots read in the coach's branch zone, the zone the coach's hours are set in.
-  const coach = options?.coaches.find((c) => c.id === (moving?.coach_id ?? coachId)) ?? options?.coaches[0];
+  const coach =
+    options?.coaches.find((c) => c.id === (moving?.coach_id ?? coachId)) ??
+    options?.coaches.find((c) => type?.coach_ids.includes(c.id)) ??
+    options?.coaches[0];
   const firstDay = options ? localDay(options.earliest_start, coach?.timezone) : "";
   const from = firstDay ? addDays(firstDay, weekOffset * 7) : "";
-  const type = options?.class_types.find((ct) => ct.id === (moving?.class_type_id ?? typeId)) ?? options?.class_types[0];
   const { data: slots, isLoading: slotsLoading } = usePtSlots(coach?.id ?? "", type?.id ?? "", from);
 
   const days = useMemo(
@@ -88,7 +91,7 @@ function PtBook() {
   }
 
   // A move keeps its credits reserved; a new request needs them, unless the pass covers PT.
-  const short = Boolean(!moving && !options.pass_covers_pt && type && type.credits_available < type.credit_cost);
+  const short = Boolean(!moving && !options.pass_covers_pt && type && coach && !type.coach_ids.includes(coach.id));
   const busy = request.isPending || reschedule.isPending;
   const submit = async () => {
     if (!type || !coach || !slot) return;
@@ -150,8 +153,10 @@ function PtBook() {
       ) : null}
       {short ? (
         <div className="rounded-xl bg-nh-warn/15 p-3 text-sm font-bold text-nh-warn">
-          {t("Not enough PT credits for this session.")}{" "}
-          <Link href={m("/wallet")} className="underline">
+          {type && type.credits_available >= type.credit_cost
+            ? t("Your PT credits are for another trainer.")
+            : t("Not enough PT credits for this session.")}{" "}
+          <Link href={m("/pt/package")} className="underline">
             {t("Buy a PT package →")}
           </Link>
         </div>
@@ -168,7 +173,7 @@ function PtBook() {
                   setCoachId(c.id);
                   setSlot("");
                 }}
-                className={`nh-card flex items-center gap-3 !p-3 text-left ${c.id === coach?.id ? "ring-2 ring-nh-forest" : ""}`}
+                className="nh-card flex items-center gap-3 !p-3 text-left"
                 aria-pressed={c.id === coach?.id}
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-nh-ink-soft text-sm font-black text-white">

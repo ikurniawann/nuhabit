@@ -8,7 +8,7 @@ import { joinDot } from "../lib/classes-view";
 import { useT } from "../lib/i18n";
 import { initialsOf } from "../lib/initials";
 import { m } from "../lib/links";
-import { useBranches, useSessions, useTrainers } from "../lib/queries-classes";
+import { useBranches, useSessions, useTrainers, WINDOW_DAYS } from "../lib/queries-classes";
 import { localDay } from "@/lib/timezone";
 import { Spinner, chipClass, formatTime } from "../ui";
 
@@ -19,7 +19,7 @@ function dayKey(iso: string, timeZone?: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** A filter chip: one line, never squeezed, so the row scrolls sideways instead. */
+/** The fortnight members can book, day by day, filtered by branch and trainer. */
 export function SchedulePage() {
   const t = useT();
   const locale = localeFor(useLang());
@@ -35,7 +35,7 @@ export function SchedulePage() {
 
   const days = useMemo(() => {
     const out: { key: string; date: Date; label: string }[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < WINDOW_DAYS; i++) {
       const d = new Date();
       d.setDate(d.getDate() + i);
       out.push({

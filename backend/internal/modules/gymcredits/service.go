@@ -235,6 +235,7 @@ type NewLot struct {
 	CustomerID string
 	PackageID  string
 	PurchaseID string
+	CoachID    string
 	Credits    int
 	ExpiresAt  time.Time
 	// SourceLotID is the sender's lot of a lot received by transfer.
@@ -271,6 +272,8 @@ type PackageForPurchase struct {
 	PriceIdr               float64
 	PurchaseLimitPerMember *int
 	BranchID               *string
+	// SellsPT: the package names a personal training class type.
+	SellsPT bool
 }
 
 // NewPass is a member pass to insert when a pass purchase is paid.
@@ -319,6 +322,8 @@ type NewPurchase struct {
 	CreatedBy     *string
 	// PosShiftID is the POS shift the payment joined.
 	PosShiftID *string
+	// CoachID is the trainer a PT package is sold for.
+	CoachID *string
 }
 
 // PackageInput is the body of POST /api/gym/packages after validation.
@@ -398,6 +403,8 @@ type Repository interface {
 	IsReversed(ctx context.Context, q database.Querier, entryID string) (bool, error)
 	PackageCoverage(ctx context.Context, q database.Querier) (map[string][]string, error)
 	PackageNames(ctx context.Context, q database.Querier) (map[string]string, error)
+	// LotCoachNames maps the member's lots sold for a trainer to that trainer.
+	LotCoachNames(ctx context.Context, q database.Querier, customerID string) (map[string]string, error)
 	RecentEntries(ctx context.Context, q database.Querier, customerID string, limit int) ([]RecentEntry, error)
 	Balances(ctx context.Context, q database.Querier, customerIDs []string) (map[string]int, error)
 	RecentlyActive(ctx context.Context, q database.Querier, limit int) ([]string, error)
@@ -417,6 +424,10 @@ type Repository interface {
 	PackageForPurchase(ctx context.Context, q database.Querier, id string) (*PackageForPurchase, error)
 	// BranchPrice is the package's price override at branchID, nil when none.
 	BranchPrice(ctx context.Context, q database.Querier, packageID, branchID string) (*float64, error)
+	// PTPackages lists active PT packages at the branch's prices.
+	PTPackages(ctx context.Context, q database.Querier, branchID *string) ([]PTPackage, error)
+	// SetPurchaseCoach moves a PT purchase and its credits to another trainer.
+	SetPurchaseCoach(ctx context.Context, q database.Querier, purchaseID, coachID string) error
 	LivePurchaseCounts(ctx context.Context, q database.Querier, customerID string) (map[string]int, error)
 	InsertPurchase(ctx context.Context, q database.Querier, p NewPurchase) (string, error)
 	Purchase(ctx context.Context, q database.Querier, id string, lock bool) (*Purchase, error)

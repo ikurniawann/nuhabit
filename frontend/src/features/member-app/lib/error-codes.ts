@@ -50,8 +50,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   PURCHASE_BRANCH_MISMATCH: "This package isn't sold at this branch.",
   PURCHASE_MEMBER_INACTIVE: "Your membership is inactive, so you can't buy credits.",
   PURCHASE_BRANCH_REQUIRED: "This package belongs to one branch. Choose the branch.",
-  ARK_INSUFFICIENT: "Not enough ARK Coin balance.",
-  ARK_COIN_DISABLED: "ARK Coin is switched off right now.",
+  PURCHASE_PT_ON_SITE: "PT packages are ordered from Personal training and paid at the front desk.",
   PAYMENT_UNAVAILABLE: "Online payment isn't available right now.",
   // Vouchers (promo engine reasons)
   VOUCHER_UNAVAILABLE: "Voucher codes can't be used for class packages yet.",

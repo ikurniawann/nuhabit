@@ -64,8 +64,6 @@ func TestMemberReschedule(t *testing.T) {
 }
 
 func TestCredits(t *testing.T) {
-	eq(t, HasCredits(3, 2, 1), true)
-	eq(t, HasCredits(3, 3, 1), false)
 }
 
 func TestEvaluateCancel(t *testing.T) {

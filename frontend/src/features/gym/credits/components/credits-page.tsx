@@ -198,7 +198,9 @@ function MemberCreditsPanel({ customerId }: { customerId: string }) {
           icon={<CalendarClock />}
           tone={d.expiring_credits > 0 ? "accent" : "default"}
         />
-        <StatCard label="Saldo ARK Coin" value={formatRupiah(d.member.ark_balance_idr)} icon={<Coins />} />
+        {d.member.ark_balance_idr > 0 && (
+          <StatCard label="Saldo ARK Coin" value={formatRupiah(d.member.ark_balance_idr)} icon={<Coins />} />
+        )}
       </div>
 
       <Card className="py-0">
@@ -217,7 +219,10 @@ function MemberCreditsPanel({ customerId }: { customerId: string }) {
             <TableBody>
               {liveLots.map((lot) => (
                 <TableRow key={lot.id} className={lot.remaining === 0 ? "opacity-60" : undefined}>
-                  <TableCell>{lot.package_name ?? "Bonus / penyesuaian"}</TableCell>
+                  <TableCell>
+                    {lot.package_name ?? "Bonus / penyesuaian"}
+                    {lot.coach_name && <span className="block text-xs text-muted-foreground">Trainer {lot.coach_name}</span>}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatNumber(lot.remaining)} / {formatNumber(lot.credits)}
                   </TableCell>

@@ -57,6 +57,8 @@ type Purchase struct {
 	RefundShiftID *string         `json:"refund_shift_id"`
 	// ShiftNumber is the number of the POS shift the sale joined.
 	ShiftNumber *string `json:"shift_number"`
+	// CoachID is the trainer a PT package was sold for.
+	CoachID *string `json:"coach_id"`
 }
 
 // meta decodes payment_meta (an object; {} when unreadable).
@@ -160,6 +162,8 @@ type PackageRow struct {
 	UpdatedAt      JSTime        `json:"updated_at"`
 	SoldCount      int           `json:"sold_count"`
 	Referenced     bool          `json:"referenced"`
+	// SellsPT: sold through a PT package order, not from the sell dialog.
+	SellsPT bool `json:"sells_pt"`
 }
 
 // PortalPackageRow is an active package as the portal query reads it.
@@ -270,11 +274,13 @@ type LotView struct {
 	ID          string  `json:"id"`
 	PackageID   *string `json:"package_id"`
 	PackageName *string `json:"package_name"`
-	Credits     int     `json:"credits"`
-	Remaining   int     `json:"remaining"`
-	ExpiresAt   JSTime  `json:"expires_at"`
-	CreatedAt   JSTime  `json:"created_at"`
-	Expired     bool    `json:"expired"`
+	// CoachName is the trainer a PT package was sold for.
+	CoachName *string `json:"coach_name"`
+	Credits   int     `json:"credits"`
+	Remaining int     `json:"remaining"`
+	ExpiresAt JSTime  `json:"expires_at"`
+	CreatedAt JSTime  `json:"created_at"`
+	Expired   bool    `json:"expired"`
 }
 
 // EntryView is CreditEntryView.

@@ -12,7 +12,7 @@ describe("goLinkHref", () => {
     ["coaches", "/member/trainers"],
     ["profile", "/member/profile"],
     ["coins", "/member/coins"],
-    ["topup", "/member/coins/topup"],
+    ["topup", "/member/coins"],
     ["history", "/member/orders"],
     ["events", "/member/events"],
     ["challenges", "/member/challenges"],

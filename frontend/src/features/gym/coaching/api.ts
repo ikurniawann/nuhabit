@@ -1,5 +1,6 @@
 /** Klien API Gym → Personal Training dan Asesmen Kebugaran (modul Go gym-coaching). */
 import type { Assessment, MetricKey } from "@/lib/gym/assessments";
+import type { PaymentMethod } from "../credits/api";
 import { call, remove, send } from "../shared";
 
 export type PtStatus = "requested" | "confirmed" | "completed" | "cancelled";
@@ -139,6 +140,52 @@ export type AppointmentAction =
   | { action: "add_member"; customer_id: string }
   | { action: "reschedule"; starts_at: string; coach_id?: string };
 
+export interface PtPackage {
+  id: string;
+  name: string;
+  description: string | null;
+  sessions: number;
+  price_idr: number;
+  validity_days: number;
+}
+
+export type PackageOrderStatus = "open" | "paid" | "cancelled" | "expired";
+
+/** Pengajuan paket PT: disetujui member dan trainer, lalu dibayar di front desk. */
+export interface PackageOrder {
+  id: string;
+  customer_id: string;
+  customer_name: string | null;
+  customer_phone: string | null;
+  package_id: string;
+  package_name: string;
+  validity_days: number;
+  coach_id: string;
+  coach_name: string;
+  branch_id: string | null;
+  branch_name: string | null;
+  sessions: number;
+  price_idr: number;
+  source: "member" | "front_desk";
+  status: PackageOrderStatus;
+  member_approved_at: string | null;
+  coach_approved_at: string | null;
+  receipt_number: string | null;
+  cashier_name: string | null;
+  cancel_reason: string | null;
+  created_at: string;
+  expires_at: string;
+  /** User ini trainer yang persetujuannya ditunggu. */
+  can_approve: boolean;
+}
+
+export interface OrderPayment {
+  payment_method: PaymentMethod;
+  discount_idr: number;
+  note: string;
+  voucher_code: string | null;
+}
+
 /** Isi form asesmen; metrik kosong = null. */
 export type AssessmentInput = { customer_id: string; coach_id: string | null; assessed_on: string; notes: string; goals: string } & Record<
   MetricKey,
@@ -170,6 +217,16 @@ export const coachingApi = {
   addException: (coachId: string, input: ExceptionInput) =>
     send<{ id: string }>(`${pt}/availability/${coachId}/exceptions`, input),
   deleteException: (id: string) => remove<{ id: string }>(`${pt}/availability/exceptions/${id}`),
+  packages: (coachId: string) => call<PtPackage[]>(`${pt}/packages?${qs({ coach_id: coachId })}`),
+  packageOrders: () => call<PackageOrder[]>(`${pt}/package-orders`),
+  orderPackage: (input: { customer_id: string; coach_id: string; package_id: string }) =>
+    send<{ id: string }>(`${pt}/package-orders`, input),
+  approveOrder: (id: string) => send<{ id: string }>(`${pt}/package-orders/${id}/approve`, {}),
+  cancelOrder: (id: string, reason: string) => send<{ id: string }>(`${pt}/package-orders/${id}/cancel`, { reason }),
+  payOrder: (id: string, payment: OrderPayment) =>
+    send<{ purchase_id: string }>(`${pt}/package-orders/${id}/pay`, payment),
+  moveOrder: (id: string, coachId: string, reason: string) =>
+    send<{ id: string }>(`${pt}/package-orders/${id}/move`, { coach_id: coachId, reason }),
   typeFlags: () => call<ClassTypeFlag[]>(`${pt}/class-type-flags`),
   setPersonal: (id: string, isPersonal: boolean) =>
     send<{ is_personal: boolean }>(`${pt}/class-type-flags/${id}`, { is_personal: isPersonal }, "PATCH"),
@@ -189,8 +246,17 @@ export const COACHING_KEYS = {
   availability: (coachId: string) => ["gym", "coaching", "availability", coachId] as const,
   slots: ["gym", "coaching", "slots"] as const,
   members: ["gym", "coaching", "members"] as const,
+  packages: (coachId: string) => ["gym", "coaching", "packages", coachId] as const,
+  packageOrders: ["gym", "coaching", "package-orders"] as const,
   flags: ["gym", "coaching", "flags"] as const,
   assessments: ["gym", "coaching", "assessments"] as const,
+};
+
+export const ORDER_BADGE: Record<PackageOrderStatus, { label: string; variant: "info" | "ink" | "muted" }> = {
+  open: { label: "Diproses", variant: "info" },
+  paid: { label: "Lunas", variant: "ink" },
+  cancelled: { label: "Batal", variant: "muted" },
+  expired: { label: "Kedaluwarsa", variant: "muted" },
 };
 
 export const PT_BADGE: Record<

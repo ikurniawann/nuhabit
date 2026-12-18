@@ -112,6 +112,8 @@ export interface CreditPackage {
   sort_order: number;
   sold_count: number;
   referenced: boolean;
+  /** Paket PT: dijual lewat pengajuan paket PT, bukan dari dialog jual paket. */
+  sells_pt: boolean;
 }
 
 export interface ClassTypeOption {
@@ -124,7 +126,7 @@ export interface BranchOption {
   name: string;
 }
 
-export type PackageInput = Omit<CreditPackage, "id" | "branch_name" | "status" | "sold_count" | "referenced"> & { id?: string };
+export type PackageInput = Omit<CreditPackage, "id" | "branch_name" | "status" | "sold_count" | "referenced" | "sells_pt"> & { id?: string };
 
 export type RenewWith = "ark" | "invoice" | "saved_method";
 
@@ -192,6 +194,8 @@ export interface CreditLot {
   id: string;
   package_id: string | null;
   package_name: string | null;
+  /** Trainer paket PT; null untuk lot lain. */
+  coach_name: string | null;
   credits: number;
   remaining: number;
   expires_at: string;
@@ -266,6 +270,9 @@ export type PaymentMethod = "cash" | "card" | "transfer" | "qris" | "ark_coin" |
 
 /** Metode yang dibayar lewat kasir dan masuk shift kasir POS. */
 export const TILL_METHODS: readonly PaymentMethod[] = ["cash", "card", "transfer", "qris"];
+
+/** Metode yang ditawarkan saat menjual. ARK Coin tinggal di riwayat. */
+export const SALE_METHODS: readonly PaymentMethod[] = [...TILL_METHODS, "complimentary"];
 
 export interface CreditPurchase {
   id: string;

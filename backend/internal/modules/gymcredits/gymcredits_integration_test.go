@@ -551,22 +551,9 @@ func TestMemberPortalRoutes(t *testing.T) {
 	e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": "x"}, 400, "Pilih paket")
 	e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", "not json", 400, "Invalid input: expected string, received undefined")
 
-	paid := e.data(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "ark_coin"})
-	if paid["status"] != "paid" || paid["qr_string"] != nil || paid["payment_method"] != "ark_coin" {
-		t.Fatalf("ark purchase %v", paid)
-	}
-	if ark := e.arkBalance(); ark != 200_000 {
-		t.Fatalf("ark %v", ark)
-	}
-
-	// ARK Coin switched off in CRM.
-	e.exec(`INSERT INTO crm.crm_settings (key, value) VALUES ('ark_coin_enabled', 'false'::jsonb)
-		ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`)
-	off := e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "ark_coin"}, 409,
-		"Fitur ARK Coin sedang dinonaktifkan di pengaturan CRM")
-	if off["code"] != "ARK_COIN_DISABLED" {
-		t.Fatalf("code %v", off)
-	}
+	// ARK Coin no longer buys a package.
+	e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "ark_coin"}, 400,
+		`Invalid option: expected one of "qris"|"invoice"`)
 
 	// No gateway configured and no dev bypass: 503, purchase closed as failed.
 	e.exec(`DELETE FROM configuration.payment_gateways WHERE provider = 'xendit'`)
@@ -596,7 +583,7 @@ func TestMemberPortalRoutes(t *testing.T) {
 	if status["status"] != "paid" || status["qr_string"] != nil {
 		t.Fatalf("status %v", status)
 	}
-	if b := e.balance(); b != 6 {
+	if b := e.balance(); b != 3 {
 		t.Fatalf("credits %d", b)
 	}
 
@@ -614,7 +601,7 @@ func TestMemberPortalRoutes(t *testing.T) {
 	e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases/"+pending["id"].(string)+"/simulate-paid", nil, 404, "Not found")
 
 	wallet = e.data(asMember, "GET", "/api/member-portal/gym/credits", nil)
-	if wallet["balance"] != 6.0 || len(wallet["lots"].([]any)) != 2 {
+	if wallet["balance"] != 3.0 || len(wallet["lots"].([]any)) != 1 {
 		t.Fatalf("wallet %v", wallet)
 	}
 	for _, raw := range wallet["entries"].([]any) {

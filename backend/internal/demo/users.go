@@ -227,11 +227,16 @@ func ensureMember(ctx context.Context, tx pgx.Tx, a Account, password string) er
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO crm.crm_member_profiles (customer_id, tier_id, status, metadata, last_activity_at)
+	return ensureMemberProfile(ctx, tx, id)
+}
+
+// ensureMemberProfile gives a customer its CRM profile on the regular tier.
+func ensureMemberProfile(ctx context.Context, tx pgx.Tx, customerID string) error {
+	_, err := tx.Exec(ctx, `INSERT INTO crm.crm_member_profiles (customer_id, tier_id, status, metadata, last_activity_at)
 		SELECT $1, t.id, 'active', '{"source":"demo-users"}'::jsonb, now()
 		FROM crm.crm_membership_tiers t WHERE t.code = 'regular' OR t.is_active
 		ORDER BY (t.code = 'regular') DESC, t.rank LIMIT 1
-		ON CONFLICT (customer_id) DO NOTHING`, id)
+		ON CONFLICT (customer_id) DO NOTHING`, customerID)
 	return err
 }
 

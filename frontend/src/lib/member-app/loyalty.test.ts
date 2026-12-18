@@ -4,7 +4,6 @@ import {
   challengeRewardText,
   eventSeat,
   tierProgressPct,
-  topupAmountError,
   type Translate,
 } from "./loyalty";
 
@@ -41,18 +40,6 @@ describe("eventSeat", () => {
     expect(eventSeat({ ...base, confirmed_count: 10 })).toBe("full");
     expect(eventSeat({ ...base, confirmed_count: 11 })).toBe("full");
     expect(eventSeat(base)).toBe("open");
-  });
-});
-
-describe("topupAmountError", () => {
-  it("rejects amounts under the minimum or over the maximum", () => {
-    expect(topupAmountError(t, 5000, 10000, 1000000)).toBe("Minimum Rp10.000");
-    expect(topupAmountError(t, 2000000, 10000, 1000000)).toBe("Maximum Rp1.000.000");
-  });
-
-  it("accepts amounts in range, with no upper limit when max is 0", () => {
-    expect(topupAmountError(t, 10000, 10000, 1000000)).toBeNull();
-    expect(topupAmountError(t, 50000000, 10000, 0)).toBeNull();
   });
 });
 

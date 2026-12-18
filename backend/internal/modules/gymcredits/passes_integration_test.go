@@ -137,10 +137,11 @@ func TestPassAutoRenew(t *testing.T) {
 	e.exec(`UPDATE pos.pos_customers SET ark_coin_balance = 1500000 WHERE id = $1`, c)
 
 	current := e.passOf(e.buy(pkg).ID)
-	on := e.data(asMember, "PUT", "/api/member-portal/gym/passes/"+current.ID+"/auto-renew", map[string]any{"auto_renew": true, "renew_with": "ark"})
-	if on["auto_renew"] != true || on["renew_with"] != "ark" {
-		t.Fatalf("auto-renew %v", on)
-	}
+	path := "/api/member-portal/gym/passes/" + current.ID + "/auto-renew"
+	e.fail(asMember, "PUT", path, map[string]any{"auto_renew": true, "renew_with": "ark"}, 400,
+		`Invalid option: expected one of "invoice"|"saved_method"`)
+	// Passes set to renew with ARK Coin before it was retired still do.
+	e.exec(`UPDATE gym.member_passes SET auto_renew = true, renew_with = 'ark' WHERE id = $1`, current.ID)
 
 	// Outside the window nothing happens; inside it ARK Coin pays at once.
 	if err := e.svc.SweepRenewals(e.ctx, current.EndsAt.Add(-4*day)); err != nil {

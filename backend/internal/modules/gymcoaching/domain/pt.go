@@ -80,10 +80,6 @@ func RequestProblem(startsAt, now time.Time, rules Rules) string {
 	return ""
 }
 
-// HasCredits reports whether usable credits cover cost on top of what the
-// member's other open PT sessions will take.
-func HasCredits(usable, committed, cost int) bool { return usable-committed >= cost }
-
 // CancelOutcome is the result of a participant cancelling.
 type CancelOutcome struct {
 	Late    bool

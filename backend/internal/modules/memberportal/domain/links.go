@@ -65,7 +65,7 @@ func LinkForNotificationType(kind string) string {
 
 var appRoutes = map[string]string{
 	"coins":      "/member/coins",
-	"topup":      "/member/coins/topup",
+	"topup":      "/member/coins",
 	"history":    "/member/orders",
 	"profile":    "/member/profile",
 	"events":     "/member/events",

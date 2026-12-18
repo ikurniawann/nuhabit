@@ -1,13 +1,9 @@
 "use client";
 
-import { AlertTriangle, ChevronRight, Coins } from "lucide-react";
-import Link from "next/link";
-import { isLowBalance } from "@/lib/member-portal/balance";
 import { formatNumber, formatRupiah } from "@/lib/format";
 import { idrToArkDisplay } from "@/lib/pos/loyalty-settings";
 import { isCreditEntry } from "@/lib/wallet/ledger";
 import { useT } from "../lib/i18n";
-import { m } from "../lib/links";
 import { useLoyaltyMe, useTransactions } from "../lib/queries-loyalty";
 import { EmptyState, Spinner, formatDayTime } from "../ui";
 import { PageTitle, SectionHeader } from "./loyalty-ui";
@@ -26,14 +22,13 @@ const TXN_LABELS: Record<string, string> = {
   withdrawal: "Balance withdrawal",
 };
 
-/** Saldo ARK Coin, tombol top-up, dan riwayat koin (port layar ARK Coin portal lama). */
+/** Sisa saldo ARK Coin dan riwayatnya. Top-up di aplikasi sudah dihentikan. */
 export function CoinsPage() {
   const t = useT();
   const { data: me, isLoading } = useLoyaltyMe();
   const { data: txn } = useTransactions();
 
   if (isLoading || !me) return <Spinner label={t("Loading ARK Coin…")} />;
-  const low = isLowBalance(me.coinsIdr, me.lowBalanceThresholdIdr);
   const wallet = txn?.wallet ?? [];
 
   return (
@@ -53,28 +48,14 @@ export function CoinsPage() {
         </div>
       </div>
 
-      {low ? (
-        <Link
-          href={m("/coins/topup")}
-          className="flex items-center gap-2 rounded-2xl bg-nh-warn/15 px-4 py-3 text-sm font-bold text-nh-ink"
-        >
-          <AlertTriangle size={16} className="shrink-0 text-nh-warn" />
-          <span className="flex-1">{t("Balance is running low. Top up now")}</span>
-          <ChevronRight size={16} className="text-nh-muted" />
-        </Link>
-      ) : null}
-
-      <Link href={m("/coins/topup")} className="nh-btn-brand w-full">
-        <Coins size={17} /> {t("Top up now")}
-      </Link>
       <p className="rounded-2xl bg-nh-lime-soft px-4 py-3 text-sm font-semibold text-nh-forest">
-        {t("You can also top up at any cashier. Your balance works at every venue.")}
+        {t("Use what is left at any cashier. Top-ups in the app have ended.")}
       </p>
 
       <section>
         <SectionHeader label={t("Coin history")} />
         {wallet.length === 0 ? (
-          <EmptyState title={t("No coin activity yet")} hint={t("Your first top-up will show up here.")} action={<Link href={m("/coins/topup")} className="nh-btn-brand mt-2">{t("Top up now")}</Link>} />
+          <EmptyState title={t("No coin activity yet")} />
         ) : (
           <div className="nh-card divide-y divide-nh-line !py-1">
             {wallet.map((row) => {

@@ -109,8 +109,9 @@ export function PaymentPage() {
 
   const deadline = payment.expiresAt ? new Date(payment.expiresAt).getTime() : mountedAt + DEFAULT_WINDOW_SEC * 1000;
   const secondsLeft = Math.max(0, Math.floor((deadline - now) / 1000));
-  const mm = Math.floor(secondsLeft / 60);
-  const ss = String(secondsLeft % 60).padStart(2, "0");
+  const two = (n: number) => String(n).padStart(2, "0");
+  const hours = Math.floor(secondsLeft / 3600);
+  const countdown = `${hours > 0 ? `${hours}:` : ""}${two(Math.floor(secondsLeft / 60) % 60)}:${two(secondsLeft % 60)}`;
 
   return (
     <div className="flex flex-col gap-5 pt-2">
@@ -137,7 +138,7 @@ export function PaymentPage() {
         <div className="text-right">
           <p className="nh-display text-xl text-nh-forest">{formatIdr(payment.totalIdr)}</p>
           <p className="text-xs text-nh-muted">
-            {t("expires in")} {mm}:{ss}
+            {t("expires in")} {countdown}
           </p>
         </div>
       </div>

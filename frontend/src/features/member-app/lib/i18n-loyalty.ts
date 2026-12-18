@@ -1,5 +1,5 @@
 /**
- * Kamus ID layar member yang dipindah dari portal tab lama: ARK Coin, top-up,
+ * Kamus ID layar member yang dipindah dari portal tab lama: ARK Coin,
  * reward, badge, koleksi, ulasan, event & challenge CRM, promo, order, plus
  * pengaturan notifikasi. Digabung ke kamus ID di i18n.ts.
  */
@@ -16,13 +16,11 @@ export const LOYALTY_ID: Record<string, string> = {
   // ARK Coin
   "Loading ARK Coin…": "Memuat ARK Coin…",
   "ARK Coin balance": "Saldo ARK Coin",
-  "Balance is running low. Top up now": "Saldo menipis. Isi ulang sekarang",
-  "Top up now": "Top-up sekarang",
-  "You can also top up at any cashier. Your balance works at every venue.":
-    "Top-up juga bisa di kasir mana pun. Saldo berlaku di seluruh venue.",
+  "Use what is left at any cashier. Top-ups in the app have ended.":
+    "Sisa saldo bisa dipakai di kasir mana pun. Top-up di aplikasi sudah dihentikan.",
+  "{n} ARK left": "Sisa {n} ARK",
   "Coin history": "Riwayat koin",
   "No coin activity yet": "Belum ada transaksi koin",
-  "Your first top-up will show up here.": "Top-up pertamamu akan tampil di sini.",
   "Top-up": "Top-up",
   "Top-up bonus": "Bonus top-up",
   Payment: "Pembayaran",
@@ -31,39 +29,6 @@ export const LOYALTY_ID: Record<string, string> = {
   Reversal: "Pembatalan",
   "Top-up refund": "Refund top-up",
   "Balance withdrawal": "Penarikan saldo",
-
-  // Top-up ARK
-  "Loading top-up…": "Memuat top-up…",
-  "Top up ARK": "Top-up ARK",
-  "Pay with QRIS from any bank or e-wallet app. Your balance updates automatically.":
-    "Bayar pakai QRIS dari aplikasi bank atau e-wallet. Saldo masuk otomatis.",
-  "Current balance": "Saldo sekarang",
-  Packages: "Paket",
-  "Get {amount}": "Dapat {amount}",
-  "valid {n} days": "berlaku {n} hari",
-  "Custom amount": "Nominal bebas",
-  "Amount (Rp)": "Nominal (Rp)",
-  "Minimum {amount}": "Minimal {amount}",
-  "Maximum {amount}": "Maksimal {amount}",
-  "No packages yet": "Belum ada paket",
-  "Enter a top-up amount above.": "Isi nominal top-up di atas.",
-  "You receive": "Saldo diterima",
-  "You receive {amount}": "Saldo diterima {amount}",
-  "Creating QR…": "Membuat QR…",
-  "Pay {amount}": "Bayar {amount}",
-  "Top-up not found": "Top-up tidak ditemukan",
-  "Balance added": "Saldo masuk",
-  "Balance now {amount}": "Saldo sekarang {amount}",
-  "Back to ARK Coin": "Kembali ke ARK Coin",
-  "Top up again": "Top-up lagi",
-  "Pay with QRIS": "Bayar QRIS",
-  "QR unavailable": "QR tidak tersedia",
-  "This QR has expired. Create a new one to pay.": "QR sudah kedaluwarsa. Buat QR baru untuk membayar.",
-  "Waiting for payment": "Menunggu pembayaran",
-  "Local test mode: this is not a real QRIS.": "Mode uji lokal: QR ini bukan QRIS sungguhan.",
-  "Simulate payment (dev)": "Simulasikan sudah bayar (dev)",
-  "Create a new QR": "Buat QR baru",
-  "Choose another amount": "Pilih nominal lain",
 
   // Reward & tier
   Rewards: "Reward",
@@ -265,7 +230,6 @@ export const LOYALTY_ID: Record<string, string> = {
   Payments: "Pembayaran",
 
   // Profil & pengaturan
-  "{n} ARK · top up, history": "{n} ARK · top-up, riwayat",
   "Phone notifications": "Notifikasi di HP",
   "On for this device": "Aktif di perangkat ini",
   "Events, promos, and balance updates straight to your phone": "Kabar event, promo, dan saldo langsung ke HP",
