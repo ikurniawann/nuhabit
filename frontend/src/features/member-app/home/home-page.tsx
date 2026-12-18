@@ -1,6 +1,6 @@
 "use client";
 
-import { BookMarked, CalendarDays, CirclePlay, Coins, Dumbbell, Flag, Gift, QrCode } from "lucide-react";
+import { BookMarked, CalendarDays, CirclePlay, UserCheck, Dumbbell, Flag, Gift, QrCode } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -95,7 +95,7 @@ export function HomePage() {
           { to: "/workout", icon: Dumbbell, label: t("Generate workout"), tint: "bg-nh-ink-soft text-white" },
           { to: "/races", icon: Flag, label: t("Races"), tint: "bg-nh-ink-soft text-white" },
           { to: "/train/tutorials", icon: CirclePlay, label: t("Guides"), tint: "bg-nh-ink-soft text-white" },
-          { to: "/coins", icon: Coins, label: "ARK Coin", tint: "bg-nh-ink-soft text-white" },
+          { to: "/pt", icon: UserCheck, label: t("Personal training"), tint: "bg-nh-ink-soft text-white" },
           { to: "/rewards", icon: Gift, label: t("Rewards"), tint: "bg-nh-ink-soft text-white" },
         ].map(({ to, icon: Icon, label, tint }) => (
           <Link key={to} href={m(to)} className="nh-card flex items-center gap-3 !p-4 active:scale-[0.98]">

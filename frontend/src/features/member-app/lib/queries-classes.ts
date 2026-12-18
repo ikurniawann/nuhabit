@@ -41,8 +41,8 @@ const keys = {
   savedMethods: ["member-app", "saved-methods"] as const,
 };
 
-/** Trainer browsing covers the next fortnight, like the reference. */
-const WINDOW_DAYS = 14;
+/** The schedule and trainer browsing cover the fortnight members can book. */
+export const WINDOW_DAYS = 14;
 const PAYMENT_POLL_MS = 4_000;
 
 const catalogOptions = {
@@ -153,10 +153,10 @@ export function usePackages() {
     queryKey: keys.packages,
     queryFn: async () => {
       const [raw, catalog] = await Promise.all([
-        memberApi<{ packages: RawPackage[]; ark_enabled: boolean }>("/gym/credits/packages"),
+        memberApi<{ packages: RawPackage[] }>("/gym/credits/packages"),
         loadCatalog(qc),
       ]);
-      return { packages: raw.packages.map((p) => toPackageView(p, catalog)), arkEnabled: raw.ark_enabled };
+      return raw.packages.map((p) => toPackageView(p, catalog));
     },
   });
 }
@@ -253,7 +253,7 @@ export const confirmSpot = (bookingId: string) =>
 export const declineSpot = (bookingId: string) =>
   memberApi(`/gym/bookings/${bookingId}`, { method: "POST", json: { action: "decline_offer" } });
 
-export const buyPackage = (packageId: string, method: "qris" | "ark_coin", voucherCode?: string) =>
+export const buyPackage = (packageId: string, method: "qris" | "invoice", voucherCode?: string) =>
   memberApi<RawPurchase>("/gym/credits/purchases", {
     method: "POST",
     json: { package_id: packageId, method, ...(voucherCode ? { voucher_code: voucherCode } : {}) },

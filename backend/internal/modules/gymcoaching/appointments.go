@@ -310,7 +310,7 @@ func (s *Service) Book(ctx context.Context, in BookInput) (string, error) {
 		}
 		end := in.StartsAt.Add(time.Duration(ct.DurationMin) * time.Minute)
 		for _, m := range members {
-			if err := s.checkMember(ctx, q, m, ct, in.StartsAt, end); err != nil {
+			if err := s.checkMember(ctx, q, m, ct, in.CoachID, in.StartsAt, end); err != nil {
 				return err
 			}
 		}
@@ -375,7 +375,7 @@ func (s *Service) Request(ctx context.Context, in RequestInput) (string, error) 
 		if !fits {
 			return conflict("Jam ini di luar jadwal PT coach")
 		}
-		if err := s.checkMember(ctx, q, in.CustomerID, ct, in.StartsAt, end); err != nil {
+		if err := s.checkMember(ctx, q, in.CustomerID, ct, in.CoachID, in.StartsAt, end); err != nil {
 			return err
 		}
 		if err := s.claimCoach(ctx, q, "", in.CoachID, in.StartsAt, end); err != nil {
@@ -439,10 +439,10 @@ func (s *Service) claimCoach(ctx context.Context, q Q, appointmentID, coachID st
 }
 
 // checkMember rejects an inactive member, one already in another PT session
-// at that time, or one whose PT credits do not cover this session on top of
-// their other open sessions. A pass covering PT at the start replaces the
+// at that time, or one whose PT credits do not cover this session with
+// coachID on top of their other open sessions. A pass covering PT at the start replaces the
 // credits.
-func (s *Service) checkMember(ctx context.Context, q Q, customerID string, ct PersonalType, start, end time.Time) error {
+func (s *Service) checkMember(ctx context.Context, q Q, customerID string, ct PersonalType, coachID string, start, end time.Time) error {
 	var name *string
 	var active *bool
 	err := q.QueryRow(ctx, `SELECT name, is_active FROM pos.pos_customers WHERE id = $1`, customerID).Scan(&name, &active)
@@ -469,21 +469,34 @@ func (s *Service) checkMember(ctx context.Context, q Q, customerID string, ct Pe
 	if covered, err := s.passCovers(ctx, q, customerID, start); err != nil || covered {
 		return err
 	}
-	var committed int
-	if err := q.QueryRow(ctx, `SELECT COALESCE(sum(a.credit_cost), 0)
-       FROM gym.pt_participants p JOIN gym.pt_appointments a ON a.id = p.appointment_id
-      WHERE p.customer_id = $1 AND p.status IN ('requested', 'confirmed') AND a.class_type_id = $2`,
-		customerID, ct.ID).Scan(&committed); err != nil {
-		return err
-	}
-	usable, err := s.ports.Credits.UsableBalance(ctx, q, customerID, ct.ID)
+	pending, err := openSessions(ctx, q, customerID)
 	if err != nil {
 		return err
 	}
-	if !domain.HasCredits(usable, committed, ct.CreditCost) {
-		return conflict(fmt.Sprintf("Kredit PT %s tidak cukup (tersedia %d, perlu %d)", label, max(usable-committed, 0), ct.CreditCost))
+	payable, err := s.ports.Credits.PayableCoaches(ctx, q, customerID, pending, PTDemand{ClassTypeID: ct.ID, Credits: ct.CreditCost}, []string{coachID})
+	if err != nil || len(payable) > 0 {
+		return err
 	}
-	return nil
+	available, err := s.availableCredits(ctx, q, customerID, ct.ID)
+	if err != nil {
+		return err
+	}
+	if available >= ct.CreditCost {
+		return conflict(fmt.Sprintf("Kredit PT %s dibeli untuk trainer lain", label))
+	}
+	return conflict(fmt.Sprintf("Kredit PT %s tidak cukup (tersedia %d, perlu %d)", label, available, ct.CreditCost))
+}
+
+// openSessions is what the member's requested and confirmed PT sessions will
+// still draw.
+func openSessions(ctx context.Context, q Q, customerID string) ([]PTDemand, error) {
+	rows, err := q.Query(ctx, `SELECT a.class_type_id::text, a.coach_id::text, a.credit_cost
+       FROM gym.pt_participants p JOIN gym.pt_appointments a ON a.id = p.appointment_id
+      WHERE p.customer_id = $1 AND p.status IN ('requested', 'confirmed')`, customerID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[PTDemand])
 }
 
 func (s *Service) addParticipant(ctx context.Context, q Q, appointmentID, customerID string, status domain.Status) error {

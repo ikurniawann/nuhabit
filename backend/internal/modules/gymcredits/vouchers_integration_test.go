@@ -117,12 +117,12 @@ func TestVoucherOnPackagePurchases(t *testing.T) {
 
 	// ARK Coin: paid at once for the discounted total, the code captured.
 	e.exec(`UPDATE pos.pos_customers SET ark_coin_balance = 500000 WHERE id = $1`, e.member.CustomerID)
-	paid := e.data(asMember, "POST", purchases, map[string]any{"package_id": pkg, "method": "ark_coin", "voucher_code": "gym10"})
-	if paid["status"] != "paid" || paid["total_idr"] != 175_000.0 || vouchers.state[paid["id"].(string)] != "captured" {
+	paid, err := e.svc.BuyWithArk(e.ctx, MemberPurchase{CustomerID: e.member.CustomerID, PackageID: pkg, VoucherCode: "gym10"})
+	if err != nil || paid.Status != "paid" || paid.TotalIdr != 175_000 || vouchers.state[paid.ID] != "captured" {
 		t.Fatalf("ark purchase %v %v", paid, vouchers.state)
 	}
 	var discount float64
-	e.scalar(&discount, `SELECT discount_idr::float FROM gym.credit_purchases WHERE id = $1`, paid["id"])
+	e.scalar(&discount, `SELECT discount_idr::float FROM gym.credit_purchases WHERE id = $1`, paid.ID)
 	if discount != 25_000 || e.arkBalance() != 325_000 {
 		t.Fatalf("discount %v ark %v", discount, e.arkBalance())
 	}

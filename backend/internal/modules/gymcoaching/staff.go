@@ -10,8 +10,14 @@ import (
 // Staff side of PT requests: the coach's inbox row and the pending count
 // the dashboard badge and the PT page strip poll.
 
-// PendingLink is the dashboard page a request notice opens.
-const PendingLink = "/dashboard/gym/pt?status=requested"
+// The dashboard pages a request notice and a package notice open.
+const (
+	PendingLink = "/dashboard/gym/pt?status=requested"
+	packageLink = "/dashboard/gym/pt?tab=paket"
+)
+
+// packageNotice is the notice type of PT package orders.
+const packageNotice = "gym_pt_package"
 
 // CoachContact is the staff account linked to a coach.
 type CoachContact struct {
@@ -52,13 +58,16 @@ func (StaffInboxSQL) NotifyCoach(ctx context.Context, q Q, coachID string, n Not
 
 // InboxNotice writes n to the dashboard inbox of the staff account userID.
 func InboxNotice(ctx context.Context, q Q, userID string, n Notification) error {
-	kind := "status_change"
-	if n.Type == "gym_pt_requested" {
+	kind, link := "status_change", PendingLink
+	switch n.Type {
+	case "gym_pt_requested":
 		kind = "approval"
+	case packageNotice:
+		kind, link = "approval", packageLink
 	}
 	_, err := q.Exec(ctx, `INSERT INTO public.notifications (user_id, title, message, type, link, metadata)
        VALUES ($1, $2, $3, $4, $5, jsonb_build_object('gym_type', $6::text))`,
-		userID, n.Title, n.Body, kind, PendingLink, n.Type)
+		userID, n.Title, n.Body, kind, link, n.Type)
 	return err
 }
 

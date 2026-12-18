@@ -191,7 +191,7 @@ func TestAllocateDeduction(t *testing.T) {
 	rs := LotRemainders(lots, entries)
 
 	t.Run("restricted lots that cover the class go first, then unrestricted by expiry", func(t *testing.T) {
-		got, ok := AllocateDeduction(rs, coverage, "sim", 5, now)
+		got, ok := AllocateDeduction(rs, coverage, "sim", "", 5, now)
 		eq(t, ok, true)
 		eq(t, got, []Allocation{{"race", 3}, {"bonus", 1}, {"open-early", 1}})
 	})
@@ -199,10 +199,10 @@ func TestAllocateDeduction(t *testing.T) {
 	t.Run("the narrowest restricted lot pays first, even when a wider one expires sooner", func(t *testing.T) {
 		wide := map[string][]string{"race": {"sim"}, "mixed": {"sim", "lift"}, "trio": {"sim", "lift", "row"}}
 		rs := LotRemainders([]Lot{lot("trio", 1, 2, "trio"), lot("mixed", 1, 5, "mixed"), lot("race", 1, 40, "race"), lot("bonus", 1, 3, "")}, nil)
-		got, ok := AllocateDeduction(rs, wide, "sim", 3, now)
+		got, ok := AllocateDeduction(rs, wide, "sim", "", 3, now)
 		eq(t, ok, true)
 		eq(t, got, []Allocation{{"race", 1}, {"mixed", 1}, {"trio", 1}})
-		got, ok = AllocateDeduction(rs, wide, "lift", 3, now)
+		got, ok = AllocateDeduction(rs, wide, "lift", "", 3, now)
 		eq(t, ok, true)
 		eq(t, got, []Allocation{{"mixed", 1}, {"trio", 1}, {"bonus", 1}})
 	})
@@ -211,12 +211,12 @@ func TestAllocateDeduction(t *testing.T) {
 		eq(t, UsableBalance(rs, coverage, "sim", now), 6)
 		eq(t, UsableBalance(rs, coverage, "lift", now), 7)
 		eq(t, UsableBalance(rs, coverage, "yoga", now), 3)
-		_, ok := AllocateDeduction(rs, coverage, "yoga", 4, now)
+		_, ok := AllocateDeduction(rs, coverage, "yoga", "", 4, now)
 		eq(t, ok, false)
 	})
 
 	t.Run("unknown class takes any live lot by expiry", func(t *testing.T) {
-		got, ok := AllocateDeduction(rs, coverage, "", 6, now)
+		got, ok := AllocateDeduction(rs, coverage, "", "", 6, now)
 		eq(t, ok, true)
 		eq(t, got, []Allocation{{"strength", 4}, {"bonus", 1}, {"open-early", 1}})
 	})
@@ -224,10 +224,10 @@ func TestAllocateDeduction(t *testing.T) {
 	t.Run("personal training takes only lots that name it", func(t *testing.T) {
 		pt := map[string][]string{"race": {"sim"}, "strength": {"lift", "pt"}, "open": nil, PersonalOnly: {"pt"}}
 		eq(t, UsableBalance(rs, pt, "pt", now), 4)
-		got, ok := AllocateDeduction(rs, pt, "pt", 4, now)
+		got, ok := AllocateDeduction(rs, pt, "pt", "", 4, now)
 		eq(t, ok, true)
 		eq(t, got, []Allocation{{"strength", 4}})
-		_, ok = AllocateDeduction(rs, pt, "pt", 5, now)
+		_, ok = AllocateDeduction(rs, pt, "pt", "", 5, now)
 		eq(t, ok, false)
 		eq(t, UsableBalance(rs, pt, "sim", now), 6)
 	})

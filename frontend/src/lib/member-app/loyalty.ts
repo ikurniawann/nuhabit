@@ -35,13 +35,6 @@ export function eventSeat(event: {
   return event.confirmed_count >= event.capacity ? "full" : "open";
 }
 
-/** Galat nominal top-up bebas; null bila nominal sah. max 0 = tanpa batas atas. */
-export function topupAmountError(t: Translate, amount: number, min: number, max: number): string | null {
-  if (amount < min) return t("Minimum {amount}", { amount: formatRupiah(min) });
-  if (max > 0 && amount > max) return t("Maximum {amount}", { amount: formatRupiah(max) });
-  return null;
-}
-
 /** Persen progres XP menuju tier berikutnya; 100 bila sudah di tier tertinggi. */
 export function tierProgressPct(totalXp: number, nextTierMinXp: number | null): number {
   if (!nextTierMinXp || nextTierMinXp <= 0) return 100;

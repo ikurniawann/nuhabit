@@ -17,8 +17,6 @@ export const loyaltyKeys = {
   order: (id: string) => ["member-app", "loyalty", "order", id] as const,
   outletVisits: ["member-app", "loyalty", "outlet-visits"] as const,
   bill: ["member-app", "loyalty", "bill"] as const,
-  topupOptions: ["member-app", "loyalty", "topup"] as const,
-  topup: (id: string) => ["member-app", "loyalty", "topup", id] as const,
   rewards: ["member-app", "loyalty", "rewards"] as const,
   badges: ["member-app", "loyalty", "badges"] as const,
   collection: (kind: CollectionKind) => ["member-app", "loyalty", "collection", kind] as const,
@@ -47,7 +45,6 @@ export interface LoyaltyMe {
   coins: number;
   coinsIdr: number;
   arkRate: number;
-  lowBalanceThresholdIdr: number;
   marketingOptIn: boolean;
   /** False only when the API says the account has no password; unknown counts as set. */
   hasPassword: boolean;
@@ -66,7 +63,6 @@ interface MeRaw {
   };
   ark_coin_balance: number;
   ark_rate: number;
-  low_balance_threshold_idr: number;
   marketing_opt_in: boolean;
   has_password?: boolean;
   total_xp: number;
@@ -89,7 +85,6 @@ async function fetchLoyaltyMe(): Promise<LoyaltyMe> {
     coins: idrToArkDisplay(coinsIdr, arkRate),
     coinsIdr,
     arkRate,
-    lowBalanceThresholdIdr: Number(d.low_balance_threshold_idr) || 0,
     marketingOptIn: d.marketing_opt_in === true,
     hasPassword: d.has_password !== false,
     totalXp: Number(d.total_xp) || 0,
@@ -251,64 +246,6 @@ export interface MemberBill {
 
 export const useMemberBill = () =>
   useQuery({ queryKey: loyaltyKeys.bill, queryFn: () => memberApi<MemberBill>("/bills") });
-
-/* ── Top-up ARK Coin (QRIS) ─────────────────────────────────────────── */
-
-export interface TopupPackageOption {
-  id: string;
-  name: string;
-  description: string;
-  price_idr: number;
-  credit_idr: number;
-  bonus_idr: number;
-  validity_days: number | null;
-}
-
-export interface TopupOptions {
-  balance: number;
-  ark_rate: number;
-  min_amount: number;
-  max_amount: number;
-  presets: number[];
-  packages: TopupPackageOption[];
-  pending_id: string | null;
-  can_simulate: boolean;
-}
-
-export interface ArkTopup {
-  id: string;
-  status: "pending" | "completed" | "expired" | "failed" | "cancelled";
-  amount: number;
-  credit_idr: number;
-  package_name: string | null;
-  qr_string: string | null;
-  expires_at: string | null;
-  simulated: boolean;
-  balance_after: number;
-}
-
-export type TopupChoice = { packageId: string } | { amount: number };
-
-export const useTopupOptions = () =>
-  useQuery({ queryKey: loyaltyKeys.topupOptions, queryFn: () => memberApi<TopupOptions>("/topup") });
-
-const TOPUP_POLL_MS = 4_000;
-
-export const useArkTopup = (id: string) =>
-  useQuery({
-    queryKey: loyaltyKeys.topup(id),
-    queryFn: () => memberApi<ArkTopup>(`/topup/${encodeURIComponent(id)}`),
-    refetchInterval: (q) => (q.state.data?.status === "pending" ? TOPUP_POLL_MS : false),
-  });
-
-export const createArkTopup = (choice: TopupChoice) =>
-  memberApi<ArkTopup>("/topup", {
-    method: "POST",
-    json: "packageId" in choice ? { package_id: choice.packageId } : { amount: choice.amount },
-  });
-
-export const simulateArkTopupPaid = (id: string) =>
-  memberApi<ArkTopup>(`/topup/${encodeURIComponent(id)}/simulate-paid`, { method: "POST", json: {} });
 
 /* ── Reward, badge, koleksi ─────────────────────────────────────────── */
 

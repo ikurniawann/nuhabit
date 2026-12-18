@@ -22,10 +22,12 @@ import { COACHING_KEYS, coachingApi, PT_BADGE, type PendingRequests, type PtAppo
 import { AppointmentDialog } from "./appointment-dialog";
 import { AvailabilityPanel } from "./availability-panel";
 import { BookDialog } from "./book-dialog";
+import { PackageOrdersPanel } from "./package-orders-panel";
 import { DialogPresence } from "@/components/ui/dialog-presence";
 
 const TABS = [
   { value: "jadwal", label: "Jadwal PT" },
+  { value: "paket", label: "Paket PT" },
   { value: "ketersediaan", label: "Ketersediaan coach" },
   { value: "jenis", label: "Jenis sesi" },
 ] as const;
@@ -69,6 +71,9 @@ export function PtPage() {
         </TabsList>
         <TabsContent value="jadwal" className="mt-4">
           <Agenda coachOptions={coaches.data ?? []} initialStatus={initialStatus} />
+        </TabsContent>
+        <TabsContent value="paket" className="mt-4">
+          <PackageOrdersPanel />
         </TabsContent>
         <TabsContent value="ketersediaan" className="mt-4">
           {coaches.isLoading ? (

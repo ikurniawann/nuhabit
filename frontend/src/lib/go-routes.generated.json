@@ -2526,6 +2526,41 @@
   },
   {
     "module": "gym-coaching",
+    "method": "GET",
+    "path": "/api/gym/pt/package-orders"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/gym/pt/package-orders"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/gym/pt/package-orders/{id}/approve"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/gym/pt/package-orders/{id}/cancel"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/gym/pt/package-orders/{id}/move"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/gym/pt/package-orders/{id}/pay"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "GET",
+    "path": "/api/gym/pt/packages"
+  },
+  {
+    "module": "gym-coaching",
     "method": "POST",
     "path": "/api/gym/pt/participants/{id}"
   },
@@ -4403,6 +4438,31 @@
     "module": "gym-coaching",
     "method": "GET",
     "path": "/api/member-portal/gym/pt/options"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "GET",
+    "path": "/api/member-portal/gym/pt/package-orders"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/member-portal/gym/pt/package-orders"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "DELETE",
+    "path": "/api/member-portal/gym/pt/package-orders/{id}"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "POST",
+    "path": "/api/member-portal/gym/pt/package-orders/{id}/approve"
+  },
+  {
+    "module": "gym-coaching",
+    "method": "GET",
+    "path": "/api/member-portal/gym/pt/packages"
   },
   {
     "module": "gym-coaching",

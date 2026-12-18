@@ -49,6 +49,8 @@ type purchaseInput struct {
 	CreatedBy     *string
 	// VoucherCode is a promo code; its discount comes off before DiscountIdr.
 	VoucherCode string
+	// CoachID is the trainer of a PT package, set by the PT order flow only.
+	CoachID *string
 }
 
 // createPurchase records a pending purchase after the package eligibility
@@ -64,6 +66,9 @@ func (s *Service) createPurchase(ctx context.Context, tx database.Querier, in pu
 	}
 	if pkg == nil {
 		return nil, errPackageNotFound
+	}
+	if pkg.SellsPT != (in.CoachID != nil) {
+		return nil, errPTOnSite
 	}
 	if !found {
 		return nil, errMemberNotFound
@@ -117,7 +122,7 @@ func (s *Service) createPurchase(ctx context.Context, tx database.Querier, in pu
 	id, err := s.repo.InsertPurchase(ctx, tx, NewPurchase{
 		CustomerID: in.CustomerID, PackageID: pkg.ID, Credits: pkg.Credits, PriceIdr: pkg.PriceIdr,
 		DiscountIdr: discount, TotalIdr: total, Channel: in.Channel, PaymentMethod: in.PaymentMethod,
-		BranchID: in.BranchID, Note: note, CreatedBy: in.CreatedBy, PosShiftID: shiftID,
+		BranchID: in.BranchID, Note: note, CreatedBy: in.CreatedBy, PosShiftID: shiftID, CoachID: in.CoachID,
 	})
 	if err != nil {
 		return nil, err
@@ -164,7 +169,7 @@ func (s *Service) markPaid(ctx context.Context, tx database.Querier, purchaseID 
 		_, _, err = s.GrantCredits(ctx, tx, Grant{
 			CustomerID: purchase.CustomerID, Type: domain.TopUp, Credits: purchase.Credits,
 			ExpiresAt: domain.LotExpiry(paidAt, validityDays),
-			PackageID: purchase.PackageID, PurchaseID: purchaseID, SourceType: "purchase", SourceID: purchaseID,
+			PackageID: purchase.PackageID, PurchaseID: purchaseID, CoachID: deref(purchase.CoachID), SourceType: "purchase", SourceID: purchaseID,
 			Note: purchase.PackageName, IdempotencyKey: topUpKey(purchaseID), CreatedBy: deref(purchase.CreatedBy),
 		})
 	}
@@ -220,6 +225,7 @@ const msgArkShort = "Saldo ARK Coin tidak cukup"
 
 // Member-facing failures shared by several use cases.
 var (
+	errPTOnSite        = failCode(http.StatusConflict, "PURCHASE_PT_ON_SITE", "Paket PT dibeli di studio lewat pengajuan paket PT: pilih trainer, lalu member dan trainer menyetujui", nil)
 	errPackageNotFound = failCode(http.StatusNotFound, "PACKAGE_NOT_FOUND", "Paket tidak ditemukan", nil)
 	errMemberNotFound  = failCode(http.StatusNotFound, "MEMBER_NOT_FOUND", "Member tidak ditemukan", nil)
 )
@@ -493,6 +499,8 @@ type FrontDeskSale struct {
 	CashierID     string
 	// VoucherCode is an optional promo code, captured with the sale.
 	VoucherCode string
+	// CoachID is the trainer a PT package is sold for.
+	CoachID *string
 }
 
 // SellPackage sells at the front desk: money is taken at the till (or from
@@ -501,29 +509,37 @@ type FrontDeskSale struct {
 func (s *Service) SellPackage(ctx context.Context, sale FrontDeskSale) (*Purchase, error) {
 	var result *Purchase
 	err := database.WithTx(ctx, s.db, func(tx pgx.Tx) error {
-		discount := sale.DiscountIdr
-		if sale.VoucherCode != "" && sale.PaymentMethod == "complimentary" {
-			return fail(http.StatusBadRequest, "Voucher tidak bisa dipakai untuk penjualan gratis")
-		}
-		if sale.PaymentMethod == "complimentary" {
-			// Complimentary = full discount (capped at the price by PurchaseTotal).
-			discount = math.MaxFloat64
-		}
-		purchase, err := s.createPurchase(ctx, tx, purchaseInput{
-			CustomerID: sale.CustomerID, PackageID: sale.PackageID, Channel: "front_desk", PaymentMethod: sale.PaymentMethod,
-			DiscountIdr: discount, BranchID: sale.BranchID, Note: sale.Note, CreatedBy: &sale.CashierID, VoucherCode: sale.VoucherCode,
-		})
-		if err != nil {
-			return err
-		}
-		if sale.PaymentMethod == "ark_coin" {
-			result, err = s.payWithArk(ctx, tx, purchase, &sale.CashierID, map[string]any{})
-			return err
-		}
-		_, result, err = s.markPaid(ctx, tx, purchase.ID, map[string]any{"provider": "front_desk", "cashier_id": sale.CashierID})
+		var err error
+		result, err = s.SellPackageTx(ctx, tx, sale)
 		return err
 	})
 	return result, err
+}
+
+// SellPackageTx is SellPackage in the caller's transaction; a paid PT order
+// sells through it.
+func (s *Service) SellPackageTx(ctx context.Context, tx database.Querier, sale FrontDeskSale) (*Purchase, error) {
+	discount := sale.DiscountIdr
+	if sale.VoucherCode != "" && sale.PaymentMethod == "complimentary" {
+		return nil, fail(http.StatusBadRequest, "Voucher tidak bisa dipakai untuk penjualan gratis")
+	}
+	if sale.PaymentMethod == "complimentary" {
+		// Complimentary = full discount (capped at the price by PurchaseTotal).
+		discount = math.MaxFloat64
+	}
+	purchase, err := s.createPurchase(ctx, tx, purchaseInput{
+		CustomerID: sale.CustomerID, PackageID: sale.PackageID, Channel: "front_desk", PaymentMethod: sale.PaymentMethod,
+		DiscountIdr: discount, BranchID: sale.BranchID, Note: sale.Note, CreatedBy: &sale.CashierID, VoucherCode: sale.VoucherCode,
+		CoachID: sale.CoachID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if sale.PaymentMethod == "ark_coin" {
+		return s.payWithArk(ctx, tx, purchase, &sale.CashierID, map[string]any{})
+	}
+	_, paid, err := s.markPaid(ctx, tx, purchase.ID, map[string]any{"provider": "front_desk", "cashier_id": sale.CashierID})
+	return paid, err
 }
 
 /* ── Member portal payments ──────────────────────────────────────────── */

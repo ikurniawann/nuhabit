@@ -143,7 +143,7 @@ func (s *Service) chargeSession(ctx context.Context, q Q, a *Appointment, p *Par
 		return true, err
 	}
 	ok, err := s.ports.Credits.Deduct(ctx, q, CreditMove{
-		CustomerID: p.CustomerID, ClassTypeID: a.ClassTypeID, Amount: a.CreditCost,
+		CustomerID: p.CustomerID, ClassTypeID: a.ClassTypeID, CoachID: a.CoachID, Amount: a.CreditCost,
 		SourceType: "pt_session", SourceID: p.ID, IdempotencyKey: "gym:pt:" + p.ID,
 		Note: "Sesi PT: " + a.ClassTypeName + " " + a.when(),
 	})
@@ -177,7 +177,7 @@ func (s *Service) AddMember(ctx context.Context, id, customerID string) error {
 			return err
 		}
 		ct.CreditCost = a.CreditCost
-		if err := s.checkMember(ctx, q, customerID, ct, a.start(), time.Time(a.EndsAt)); err != nil {
+		if err := s.checkMember(ctx, q, customerID, ct, a.CoachID, a.start(), time.Time(a.EndsAt)); err != nil {
 			return err
 		}
 		if err := s.addParticipant(ctx, q, a.ID, customerID, a.Status); err != nil {
@@ -304,7 +304,7 @@ func (s *Service) chargePenalty(ctx context.Context, q Q, a *Appointment, p *Par
 		return 0, nil
 	}
 	ok, err := s.ports.Credits.Deduct(ctx, q, CreditMove{
-		CustomerID: p.CustomerID, ClassTypeID: a.ClassTypeID, Amount: amount,
+		CustomerID: p.CustomerID, ClassTypeID: a.ClassTypeID, CoachID: a.CoachID, Amount: amount,
 		SourceType: kind, SourceID: p.ID, IdempotencyKey: "gym:" + kind + ":" + p.ID,
 		Note: note + ": " + a.ClassTypeName + " " + a.when(),
 	})

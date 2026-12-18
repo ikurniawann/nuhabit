@@ -91,17 +91,6 @@ func (h *Handler) api(fn httpx.HandlerFunc) http.Handler {
 	return httpx.Handle(func(w http.ResponseWriter, r *http.Request) error { return asHTTP(fn(w, r)) })
 }
 
-// rejectIfArkCoinDisabled writes the 409 of the TS guard and reports
-// whether the request was rejected.
-func (h *Handler) rejectIfArkCoinDisabled(w http.ResponseWriter, r *http.Request, usesArk bool) (bool, error) {
-	if !usesArk || h.svc.ArkCoinEnabled(r.Context()) {
-		return false, nil
-	}
-	return true, httpx.JSON(w, http.StatusConflict, map[string]any{
-		"success": false, "error": "Fitur ARK Coin sedang dinonaktifkan di pengaturan CRM", "code": "ARK_COIN_DISABLED",
-	})
-}
-
 /* ── Staff: packages ─────────────────────────────────────────────────── */
 
 func (h *Handler) listPackages(w http.ResponseWriter, r *http.Request) error {
@@ -237,9 +226,6 @@ func (h *Handler) sell(w http.ResponseWriter, r *http.Request) error {
 	body, _ := readJSON(r, undefined)
 	in, err := parseSell(body)
 	if err != nil {
-		return err
-	}
-	if rejected, err := h.rejectIfArkCoinDisabled(w, r, in.PaymentMethod == "ark_coin"); rejected || err != nil {
 		return err
 	}
 	purchase, err := h.svc.SellPackage(r.Context(), FrontDeskSale{
@@ -452,15 +438,10 @@ func (h *Handler) buy(w http.ResponseWriter, r *http.Request, customerID string)
 	if err != nil {
 		return err
 	}
-	if rejected, err := h.rejectIfArkCoinDisabled(w, r, in.Method == "ark_coin"); rejected || err != nil {
-		return err
-	}
 	var view *MemberPurchaseView
 	purchase := MemberPurchase{CustomerID: customerID, PackageID: in.PackageID, BranchID: in.BranchID, VoucherCode: in.VoucherCode}
 	origin := appOrigin(r)
 	switch in.Method {
-	case "ark_coin":
-		view, err = h.svc.BuyWithArk(r.Context(), purchase)
 	case "invoice":
 		view, err = h.svc.StartInvoicePurchase(r.Context(), purchase, func(purchaseID string) string {
 			if in.FromSite {

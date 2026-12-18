@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarPlus2 } from "lucide-react";
+import { ArrowLeft, CalendarPlus2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -50,6 +50,15 @@ function BookingBlocker({ text, fix }: { text: string; fix: FixLink }) {
   );
 }
 
+function CalendarLink({ href }: { href: string }) {
+  const t = useT();
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="nh-btn-ghost inline-flex gap-2 text-nh-forest">
+      <CalendarPlus2 size={18} /> {t("Add to Google Calendar")}
+    </a>
+  );
+}
+
 export function SessionDetailPage() {
   const t = useT();
   const errorText = useErrorText();
@@ -61,6 +70,7 @@ export function SessionDetailPage() {
   const cancel = useCancelMutation();
   // fix: the booking failed for a missing waiver or PAR-Q, so the message links to that screen.
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string; fix?: FixLink } | null>(null);
+  const [justBooked, setJustBooked] = useState(false);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const cancelDialogRef = useRef<HTMLDivElement>(null);
@@ -124,7 +134,7 @@ export function SessionDetailPage() {
     : new Date(v.cancelDeadline).getTime() > openedAt
       ? fill(t("Free cancellation until {time}."), { time: formatDayTime(v.cancelDeadline, v.session.timezone) })
       : t("The free cancellation window has passed for this class.");
-  const calendarUrl = mine?.status === "CONFIRMED"
+  const calendarUrl = justBooked || mine?.status === "CONFIRMED"
     ? googleCalendarEventUrl({
         title: v.classTypeName,
         startsAt: v.session.startsAt,
@@ -138,12 +148,14 @@ export function SessionDetailPage() {
     setMessage(null);
     try {
       const res = await book.mutateAsync(v.session.id);
+      if (res.decision === "CONFIRMED") {
+        setJustBooked(true);
+        window.scrollTo(0, 0);
+        return;
+      }
       setMessage({
         kind: "ok",
-        text:
-          res.decision === "CONFIRMED"
-            ? t("You're in! See you at the studio.")
-            : fill(t("Class is full - you're #{n} on the waitlist."), { n: res.booking.waitlistPosition ?? "" }),
+        text: fill(t("Class is full - you're #{n} on the waitlist."), { n: res.booking.waitlistPosition ?? "" }),
       });
     } catch (e) {
       setMessage({
@@ -153,6 +165,39 @@ export function SessionDetailPage() {
       });
     }
   };
+
+  if (justBooked) {
+    return (
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col items-center gap-3 pt-6 text-center">
+          <CheckCircle2 size={64} className="text-nh-ok" />
+          <h1 className="nh-display text-3xl font-black">{t("Booking confirmed")}</h1>
+          <p className="text-nh-muted">{t("You're in! See you at the studio.")}</p>
+        </div>
+        <div className="nh-card flex flex-col gap-1.5 text-sm">
+          {[
+            [t("Class"), v.classTypeName],
+            [t("Time"), formatDayTime(v.session.startsAt, v.session.timezone)],
+            [t("Coach"), v.coachName || "-"],
+            [t("Branch"), v.branchName || "-"],
+          ].map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3">
+              <span className="text-nh-muted">{label}</span>
+              <span className="text-right font-bold">{value}</span>
+            </div>
+          ))}
+        </div>
+        {cancelNote ? <p className="text-center text-xs text-nh-muted">{cancelNote}</p> : null}
+        <Link href={m("/bookings")} className="nh-btn-brand">
+          {t("My bookings")}
+        </Link>
+        {calendarUrl ? <CalendarLink href={calendarUrl} /> : null}
+        <Link href={m("/classes")} className="text-center text-sm font-bold text-nh-forest">
+          {t("Back to classes")}
+        </Link>
+      </div>
+    );
+  }
 
   const onCancel = async () => {
     if (!mine) return;
@@ -181,6 +226,7 @@ export function SessionDetailPage() {
       <div>
         <h1 className="nh-display text-3xl font-black">{v.classTypeName}</h1>
         <p className="mt-1 text-nh-muted">{formatDayTime(v.session.startsAt, v.session.timezone)}</p>
+        {v.description ? <p className="mt-3 text-sm whitespace-pre-line">{v.description}</p> : null}
       </div>
 
       {covered === false ? (
@@ -288,11 +334,7 @@ export function SessionDetailPage() {
               </p>
             )}
           </div>
-          {calendarUrl ? (
-            <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="nh-btn-ghost inline-flex gap-2 text-nh-forest">
-              <CalendarPlus2 size={18} /> {t("Add to Google Calendar")}
-            </a>
-          ) : null}
+          {calendarUrl ? <CalendarLink href={calendarUrl} /> : null}
           {mine.status === "WAITLIST" && mine.promotionOfferedAt ? (
             <>
               <button className="nh-btn-brand" disabled={confirmBusy} onClick={() => void onOffer(mine.id, true)}>

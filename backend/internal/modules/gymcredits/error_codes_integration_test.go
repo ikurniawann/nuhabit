@@ -11,16 +11,8 @@ func TestMemberErrorCodes(t *testing.T) {
 	e := setup(t)
 	limit := 1
 	pkg := e.pkg("Go Codes", 2, 100_000, 30, &limit)
-	e.exec(`UPDATE pos.pos_customers SET ark_coin_balance = 50000 WHERE id = $1`, e.member.CustomerID)
-
-	short := e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "ark_coin"},
-		http.StatusConflict, "Saldo ARK Coin tidak cukup")
-	if short["code"] != "ARK_INSUFFICIENT" {
-		t.Fatalf("ark short %v", short)
-	}
-
 	e.buy(pkg)
-	limited := e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "ark_coin"},
+	limited := e.fail(asMember, "POST", "/api/member-portal/gym/credits/purchases", map[string]any{"package_id": pkg, "method": "qris"},
 		http.StatusConflict, "Batas pembelian paket ini per member sudah tercapai.")
 	if limited["code"] != "PURCHASE_LIMIT_REACHED" {
 		t.Fatalf("limit %v", limited)

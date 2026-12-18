@@ -316,11 +316,6 @@ func (s *Service) RefundPurchaseTx(ctx context.Context, purchaseID, reason, acto
 	return res, err
 }
 
-// ArkCoinEnabled is the CRM switch that gates paying with ARK Coin.
-func (s *Service) ArkCoinEnabled(ctx context.Context) bool {
-	return s.ports.Wallet.Enabled(ctx, s.db)
-}
-
 /* ── Member portal ───────────────────────────────────────────────────── */
 
 // MemberWallet is GET /api/member-portal/gym/credits: live lots only and no

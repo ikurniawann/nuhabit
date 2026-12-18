@@ -315,14 +315,10 @@ export function ProfilePage() {
           items={[
             { to: "/membership", icon: Crown, title: t("Membership & tier"), hint: t("Perks from what you spend") },
             { to: "/progress", icon: Flame, title: t("Progress"), hint: t("XP, streaks, leaderboard") },
-            {
-              to: "/coins",
-              icon: Coins,
-              title: "ARK Coin",
-              hint: loyalty
-                ? t("{n} ARK · top up, history", { n: formatNumber(loyalty.coins) })
-                : t("Balance, top up, history"),
-            },
+            // ARK Coin is retired: only members who still hold some see their balance.
+            ...(loyalty && loyalty.coins > 0
+              ? [{ to: "/coins", icon: Coins, title: "ARK Coin", hint: t("{n} ARK left", { n: formatNumber(loyalty.coins) }) }]
+              : []),
             {
               to: "/rewards",
               icon: Gift,

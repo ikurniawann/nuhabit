@@ -28,6 +28,7 @@ const view = (over: Partial<SessionView>): SessionView => ({
     startsAt: "2026-11-05T12:00:00Z", endsAt: "2026-11-05T13:00:00Z", timezone: "Asia/Jakarta",
   },
   classTypeName: "HYROX",
+  description: "",
   branchName: "",
   coachName: "",
   spotsLeft: 5,
@@ -74,6 +75,17 @@ describe("SessionDetailPage booking blockers", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: /Pesan kelas ini/ }));
     expect(await screen.findByRole("link", { name: /Baca dan setujui waiver/ })).toBeTruthy();
+  });
+
+  it("shows the booked class on a success screen", async () => {
+    window.scrollTo = vi.fn();
+    state.book.mockResolvedValue({ decision: "CONFIRMED", booking: { waitlistPosition: null } });
+    open({ coachName: "Ana", branchName: "Kemang" });
+    fireEvent.click(screen.getByRole("button", { name: /Pesan kelas ini/ }));
+    expect(await screen.findByRole("heading", { name: "Booking terkonfirmasi" })).toBeTruthy();
+    expect(screen.getByText("Ana")).toBeTruthy();
+    expect(screen.getByText("Kemang")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Google Calendar/ })).toBeTruthy();
   });
 
   it("stays quiet when nothing is missing", () => {

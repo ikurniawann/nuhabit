@@ -157,7 +157,7 @@ var RuleDefaults = Rules{
 	WaitlistAutoPromote:       true,
 	LowBalanceThreshold:       3,
 	ExpiryReminderDays:        7,
-	BookingOpensDaysBefore:    7,
+	BookingOpensDaysBefore:    14,
 	BookingClosesMinBefore:    0,
 	MaxConcurrentBookings:     10,
 	MaxBookingsPerDay:         3,

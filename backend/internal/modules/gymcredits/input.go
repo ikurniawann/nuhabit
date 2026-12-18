@@ -300,7 +300,7 @@ func optString(s string, ok bool) *string {
 
 /* ── Route schemas ───────────────────────────────────────────────────── */
 
-var frontDeskMethods = []string{"cash", "card", "transfer", "qris", "ark_coin", "complimentary"}
+var frontDeskMethods = []string{"cash", "card", "transfer", "qris", "complimentary"}
 
 type adjustBody struct {
 	Amount   int
@@ -402,7 +402,7 @@ func parseAutoRenew(body any, member bool) (autoRenewBody, error) {
 		f.add(typeIssue([]any{"auto_renew"}, "boolean", f.get("auto_renew"), ""))
 	}
 	if v := f.get("renew_with"); v != undefined && v != nil {
-		b.RenewWith = f.enum("renew_with", []string{RenewWithArk, RenewWithInvoice, RenewWithSaved})
+		b.RenewWith = f.enum("renew_with", []string{RenewWithInvoice, RenewWithSaved})
 	}
 	if member {
 		return b, f.memberErr()
@@ -582,7 +582,7 @@ func parseMemberPurchase(body any) (memberPurchaseBody, error) {
 	f := newForm(body)
 	var b memberPurchaseBody
 	b.PackageID, _ = f.str("package_id", strRule{uuid: true, uuidMsg: "Pilih paket"})
-	b.Method = f.enum("method", []string{"qris", "ark_coin", "invoice"})
+	b.Method = f.enum("method", []string{"qris", "invoice"})
 	b.BranchID = optString(f.str("branch_id", strRule{uuid: true, uuidMsg: "Cabang tidak valid", optional: true, nullable: true}))
 	b.FromSite = f.get("source") == "site"
 	b.VoucherCode, _ = f.str("voucher_code", strRule{trim: true, max: 40, optional: true, nullable: true})

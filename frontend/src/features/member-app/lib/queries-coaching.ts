@@ -26,6 +26,8 @@ export interface PtType {
   credit_cost: number;
   capacity: number;
   credits_available: number;
+  /** Coaches those credits can pay a session with: a PT package is for one trainer. */
+  coach_ids: string[];
 }
 
 export interface PtCoach {
@@ -78,7 +80,41 @@ export interface PtSlot {
   ends_at: string;
 }
 
+/** A PT package on sale at the trainer's branch. */
+export interface PtPackage {
+  id: string;
+  name: string;
+  description: string | null;
+  sessions: number;
+  price_idr: number;
+  validity_days: number;
+}
+
+export type PtOrderStatus = "open" | "paid" | "cancelled" | "expired";
+
+export const PT_ORDER_STATUS: Record<PtOrderStatus, { label: string; tone: Tone }> = {
+  open: { label: "In progress", tone: "warn" },
+  paid: { label: "Active", tone: "ok" },
+  cancelled: { label: "Cancelled", tone: "danger" },
+  expired: { label: "Expired", tone: "neutral" },
+};
+
+/** A PT package order: both approvals, then the front desk takes the payment. */
+export interface PtOrder {
+  id: string;
+  package_name: string;
+  coach_name: string;
+  sessions: number;
+  price_idr: number;
+  status: PtOrderStatus;
+  member_approved_at: string | null;
+  coach_approved_at: string | null;
+  expires_at: string;
+}
+
 const keys = {
+  packages: (coachId: string) => ["member-app", "pt", "packages", coachId] as const,
+  orders: ["member-app", "pt", "orders"] as const,
   options: ["member-app", "pt", "options"] as const,
   sessions: ["member-app", "pt", "sessions"] as const,
   slots: (coachId: string, typeId: string, from: string) => ["member-app", "pt", "slots", coachId, typeId, from] as const,
@@ -87,6 +123,38 @@ const keys = {
 
 export function usePtOptions() {
   return useQuery({ queryKey: keys.options, queryFn: () => memberApi<PtOptions>("/gym/pt/options") });
+}
+
+export function usePtPackages(coachId: string) {
+  return useQuery({
+    queryKey: keys.packages(coachId),
+    queryFn: () => memberApi<PtPackage[]>(`/gym/pt/packages?${new URLSearchParams({ coach_id: coachId })}`),
+    enabled: Boolean(coachId),
+  });
+}
+
+export function usePtOrders() {
+  return useQuery({ queryKey: keys.orders, queryFn: () => memberApi<PtOrder[]>("/gym/pt/package-orders") });
+}
+
+export function useOrderPtPackage() {
+  const refresh = useRefreshPt();
+  return useMutation({
+    mutationFn: (input: { coach_id: string; package_id: string }) =>
+      memberApi<{ id: string }>("/gym/pt/package-orders", { method: "POST", json: input }),
+    onSuccess: refresh,
+  });
+}
+
+export function usePtOrderAction() {
+  const refresh = useRefreshPt();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "approve" | "cancel" }) =>
+      action === "approve"
+        ? memberApi(`/gym/pt/package-orders/${id}/approve`, { method: "POST" })
+        : memberApi(`/gym/pt/package-orders/${id}`, { method: "DELETE" }),
+    onSuccess: refresh,
+  });
 }
 
 export function useMyPtSessions() {

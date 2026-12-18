@@ -56,8 +56,6 @@ describe("loyalty screens dictionary", () => {
     "{n}-week streak",
     "{n} XP",
     "ARK worth {amount}",
-    "Minimum {amount}",
-    "Maximum {amount}",
     "Could not turn on notifications",
     "Could not turn off notifications",
   ];

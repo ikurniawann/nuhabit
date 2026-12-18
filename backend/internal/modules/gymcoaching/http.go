@@ -43,6 +43,8 @@ var (
 	ptOwn    = iam.Can(actReadOwn, iam.GymPt)
 	ptCreate = iam.Can(actCreate, iam.GymPt)
 	ptUpdate = iam.Can(actUpdate, iam.GymPt)
+	// sellCredits is the front desk grant to take payment for a package.
+	sellCredits = iam.Can(actCreate, iam.GymCredits)
 	// ptAny is anyone working with PT: the desk, coaches and managers.
 	ptAny = []iam.Grant{ptRead, ptOwn, ptCreate}
 )
@@ -68,6 +70,14 @@ func (h *handler) Routes() []module.Route {
 		{Pattern: "POST /api/gym/pt/appointments/{id}", Handler: h.scoped(h.appointmentAction, ptUpdate)},
 		{Pattern: "POST /api/gym/pt/participants/{id}", Handler: h.scoped(h.participantAction, ptUpdate)},
 
+		{Pattern: "GET /api/gym/pt/packages", Handler: auth.Staff(h.guard, h.staffPackages, ptAny...)},
+		{Pattern: "GET /api/gym/pt/package-orders", Handler: h.scoped(h.listOrders, ptRead, ptOwn)},
+		{Pattern: "POST /api/gym/pt/package-orders", Handler: auth.Staff(h.guard, h.deskOrder, sellCredits)},
+		{Pattern: "POST /api/gym/pt/package-orders/{id}/approve", Handler: auth.Staff(h.guard, h.coachApprove, ptOwn, ptRead)},
+		{Pattern: "POST /api/gym/pt/package-orders/{id}/cancel", Handler: h.scoped(h.staffCancelOrder, sellCredits, ptUpdate)},
+		{Pattern: "POST /api/gym/pt/package-orders/{id}/pay", Handler: auth.Staff(h.guard, h.payOrder, sellCredits)},
+		{Pattern: "POST /api/gym/pt/package-orders/{id}/move", Handler: auth.Staff(h.guard, h.moveOrder, iam.Can(actUpdate, iam.GymCredits))},
+
 		{Pattern: "GET /api/gym/assessments", Handler: auth.Staff(h.guard, h.listAssessments, iam.Can(actRead, assess))},
 		{Pattern: "POST /api/gym/assessments", Handler: auth.Staff(h.guard, h.createAssessment, iam.Can(actCreate, assess))},
 		{Pattern: "GET /api/gym/assessments/{id}", Handler: auth.Staff(h.guard, h.getAssessment, iam.Can(actRead, assess))},
@@ -80,6 +90,11 @@ func (h *handler) Routes() []module.Route {
 		{Pattern: "POST /api/member-portal/gym/pt/appointments", Handler: h.member(h.memberRequest)},
 		{Pattern: "DELETE /api/member-portal/gym/pt/appointments/{id}", Handler: h.member(h.memberCancel)},
 		{Pattern: "PATCH /api/member-portal/gym/pt/appointments/{id}", Handler: h.member(h.memberReschedule)},
+		{Pattern: "GET /api/member-portal/gym/pt/packages", Handler: h.member(h.memberPackages)},
+		{Pattern: "GET /api/member-portal/gym/pt/package-orders", Handler: h.member(h.memberOrders)},
+		{Pattern: "POST /api/member-portal/gym/pt/package-orders", Handler: h.member(h.memberOrder)},
+		{Pattern: "POST /api/member-portal/gym/pt/package-orders/{id}/approve", Handler: h.member(h.memberApprove)},
+		{Pattern: "DELETE /api/member-portal/gym/pt/package-orders/{id}", Handler: h.member(h.memberCancelOrder)},
 		{Pattern: "GET /api/member-portal/gym/assessments", Handler: h.member(h.memberAssessments)},
 	}
 }

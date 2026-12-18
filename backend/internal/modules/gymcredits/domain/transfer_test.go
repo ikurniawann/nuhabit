@@ -65,3 +65,17 @@ func TestWithinTransferCap(t *testing.T) {
 	eq(t, WithinTransferCap(10, 6, 4), true)
 	eq(t, WithinTransferCap(10, 6, 5), false)
 }
+
+func TestPlanTransferKeepsTrainerCredits(t *testing.T) {
+	rs := []LotRemainder{
+		{Lot: Lot{ID: "pt", CoachID: "coach", ExpiresAt: now.Add(day)}, Remaining: 5},
+		{Lot: Lot{ID: "class", ExpiresAt: now.Add(2 * day)}, Remaining: 2},
+	}
+	moved, problem := PlanTransfer(rs, nil, 2, now)
+	eq(t, problem, TransferProblem(""))
+	eq(t, moved, []TransferLot{{Lot: rs[1].Lot, Credits: 2}})
+	_, problem = PlanTransfer(rs, nil, 3, now)
+	eq(t, problem, TransferShort)
+	_, problem = PlanTransfer(rs, []TransferPick{{LotID: "pt", Credits: 1}}, 0, now)
+	eq(t, problem, TransferCoachLot)
+}

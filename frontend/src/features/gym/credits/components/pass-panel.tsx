@@ -117,7 +117,9 @@ export function PassesCard({ credits, onDone }: { credits: MemberCredits; onDone
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(Object.keys(RENEW_LABELS) as RenewWith[]).map((w) => (
+                          {(Object.keys(RENEW_LABELS) as RenewWith[])
+                            .filter((w) => w !== "ark" || p.renew_with === "ark")
+                            .map((w) => (
                             <SelectItem key={w} value={w}>
                               {RENEW_LABELS[w]}
                             </SelectItem>

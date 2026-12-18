@@ -3,6 +3,7 @@ package gymcoaching
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 
 	"nuhabit/backend/internal/modules/gymcoaching/domain"
 	"nuhabit/backend/internal/modules/gymcredits"
+	creditsdomain "nuhabit/backend/internal/modules/gymcredits/domain"
 	"nuhabit/backend/internal/modules/gymscheduling"
 	scheddomain "nuhabit/backend/internal/modules/gymscheduling/domain"
 	"nuhabit/backend/internal/platform/auth"
@@ -72,8 +74,45 @@ func (c testCredits) UsableBalance(ctx context.Context, q Q, customerID, classTy
 	return c.svc.UsableBalance(ctx, q, customerID, classTypeID)
 }
 
+func (c testCredits) PayableCoaches(ctx context.Context, q Q, customerID string, pending []PTDemand, next PTDemand, coachIDs []string) ([]string, error) {
+	demands := make([]creditsdomain.Demand, len(pending))
+	for i, d := range pending {
+		demands[i] = creditsdomain.Demand{ClassTypeID: d.ClassTypeID, CoachID: d.CoachID, Credits: d.Credits}
+	}
+	ids, err := c.svc.PayableCoaches(ctx, q, customerID, demands, creditsdomain.Demand{ClassTypeID: next.ClassTypeID, Credits: next.Credits}, coachIDs)
+	return ids, err
+}
+
+func (c testCredits) PTPackages(ctx context.Context, q Q, branchID *string) ([]PTPackage, error) {
+	list, err := c.svc.PTPackages(ctx, q, branchID)
+	out := make([]PTPackage, len(list))
+	for i, p := range list {
+		out[i] = PTPackage(p)
+	}
+	return out, err
+}
+
+func (c testCredits) SellPTPackage(ctx context.Context, q Q, in PTSale) (string, error) {
+	p, err := c.svc.SellPackageTx(ctx, q, gymcredits.FrontDeskSale{
+		CustomerID: in.CustomerID, PackageID: in.PackageID, CoachID: &in.CoachID, BranchID: in.BranchID, CashierID: in.CashierID,
+		PaymentMethod: in.PaymentMethod, DiscountIdr: in.DiscountIdr, VoucherCode: in.VoucherCode, Note: in.Note,
+	})
+	var ce *gymcredits.Error
+	if errors.As(err, &ce) {
+		return "", httpx.Coded(ce.Status, ce.Code, ce.Message, ce.Params)
+	}
+	if err != nil {
+		return "", err
+	}
+	return p.ID, nil
+}
+
+func (c testCredits) MovePTPurchase(ctx context.Context, q Q, purchaseID, coachID string) error {
+	return c.svc.MovePTPurchase(ctx, q, purchaseID, coachID)
+}
+
 func (c testCredits) Deduct(ctx context.Context, q Q, m CreditMove) (bool, error) {
-	ok, _, err := c.svc.Deduct(ctx, q, gymcredits.CreditMove{CustomerID: m.CustomerID, Amount: m.Amount, ClassTypeID: m.ClassTypeID,
+	ok, _, err := c.svc.Deduct(ctx, q, gymcredits.CreditMove{CustomerID: m.CustomerID, Amount: m.Amount, ClassTypeID: m.ClassTypeID, CoachID: m.CoachID,
 		SourceType: m.SourceType, SourceID: m.SourceID, IdempotencyKey: m.IdempotencyKey, Note: m.Note})
 	return ok, err
 }
@@ -147,7 +186,7 @@ func newFixture(t *testing.T) *fixture {
 	f := &fixture{t: t, ctx: context.Background(), tx: tx, now: wib("2031-03-03 06:00"),
 		staff: "6f1c2a1e-0d7b-4c55-9a43-1b0b6a0f5e11", sfx: testutil.RandomHex(4)}
 	f.credits = testCredits{svc: gymcredits.NewDefaultService(module.Deps{}, tx)}
-	f.svc = NewService(tx, Ports{Credits: f.credits, Passes: f.credits, Rules: f.credits, Schedule: testSchedule{}, Notifier: testNotifier{}, Staff: StaffInboxSQL{}},
+	f.svc = NewService(tx, Ports{Credits: f.credits, Packages: f.credits, Passes: f.credits, Rules: f.credits, Schedule: testSchedule{}, Notifier: testNotifier{}, Staff: StaffInboxSQL{}},
 		func() time.Time { return f.now }, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	f.mux = testutil.Mux(mod{h: &handler{svc: f.svc, guard: headerGuard{}}})
 

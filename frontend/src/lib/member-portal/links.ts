@@ -43,8 +43,6 @@ export const PORTAL_LINK_OPTIONS: Array<{ value: PortalTab; label: string }> = [
   { value: "events", label: "Event & kelas" },
   { value: "challenges", label: "Challenge" },
   { value: "promos", label: "Daftar promo" },
-  { value: "coins", label: "ARK Coin" },
-  { value: "topup", label: "Top-up ARK Coin" },
   { value: "rewards", label: "Reward" },
   { value: "badges", label: "Badge" },
   { value: "collection", label: "Koleksi & wallpaper" },

@@ -10,11 +10,11 @@ import { buyPackage, previewVoucher, useInvalidateAll, usePackages, type Voucher
 import { Spinner, formatIdr } from "../ui";
 
 /** Payment methods the gym credit purchase API accepts. */
-type PaymentChannel = "qris" | "ark_coin";
+type PaymentChannel = "qris" | "invoice";
 
 const CHANNELS: { id: PaymentChannel; label: string }[] = [
   { id: "qris", label: "QRIS" },
-  { id: "ark_coin", label: "ARK Coin" },
+  { id: "invoice", label: "Card, VA, e-wallet" },
 ];
 
 /** useSearchParams needs a Suspense boundary for prerendering. */
@@ -45,9 +45,7 @@ function TopUp() {
 
   if (isLoading || !data) return <Spinner label={t("Loading packages…")} />;
 
-  const { packages, arkEnabled } = data;
-  const channels = CHANNELS.filter((c) => c.id !== "ark_coin" || arkEnabled);
-  const selected = packages.find((p) => p.id === packageId);
+  const selected = data.find((p) => p.id === packageId);
 
   // The quote is per package: picking another package checks the code again.
   const checkVoucher = async (forPackage: string) => {
@@ -87,7 +85,7 @@ function TopUp() {
       <h1 className="nh-display text-3xl font-black">{t("Top up")}</h1>
 
       <div className="flex flex-col gap-2">
-        {packages.map((p) => (
+        {data.map((p) => (
           <button
             key={p.id}
             disabled={!p.canBuy}
@@ -163,7 +161,7 @@ function TopUp() {
           <div>
             <label className="nh-label">{t("Payment method")}</label>
             <div className="grid grid-cols-2 gap-2">
-              {channels.map((c) => (
+              {CHANNELS.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => setChannel(c.id)}
@@ -173,7 +171,7 @@ function TopUp() {
                       : "border-nh-line bg-nh-cream text-nh-muted"
                   }`}
                 >
-                  {c.label}
+                  {t(c.label)}
                 </button>
               ))}
             </div>
@@ -183,6 +181,12 @@ function TopUp() {
             <div className="flex justify-between">
               <span className="text-nh-muted">{selected.name}</span>
               <span>{formatIdr(voucher?.price_idr ?? selected.priceIdr)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-nh-muted">{t("Valid for")}</span>
+              <span>
+                {selected.validityDays} {t("days")}
+              </span>
             </div>
             {voucher ? (
               <div className="flex justify-between">

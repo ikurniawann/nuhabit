@@ -94,6 +94,7 @@ export function WalletPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-extrabold">{t(p.name)}</p>
                     <p className="text-xs text-nh-muted">
+                      {p.coachName ? `${p.coachName} · ` : ""}
                       {p.credits} {t("credits")} · {t("bought")} {formatDay(p.purchasedAt)}
                     </p>
                   </div>

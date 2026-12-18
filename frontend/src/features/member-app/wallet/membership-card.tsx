@@ -35,9 +35,9 @@ export function MembershipCard({
   const change = usePassMutation();
   const { data: saved } = useSavedMethods();
   const method = activeMethod(saved);
-  // The saved-method choice shows only while the feature is on (or already picked).
+  // Saved method shows while the feature is on; ARK Coin only on passes that already renew with it.
   const renewChoices = (Object.keys(RENEW_LABELS) as RenewWith[]).filter(
-    (w) => w !== "saved_method" || saved?.enabled || pass.renewWith === w
+    (w) => w === "invoice" || pass.renewWith === w || (w === "saved_method" && saved?.enabled)
   );
   const renewLabel = (w: RenewWith) => (w === "saved_method" && method?.label ? method.label : t(RENEW_LABELS[w]));
   const [sheet, setSheet] = useState(false);

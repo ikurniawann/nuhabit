@@ -22,6 +22,7 @@ const pkg = (over: Partial<CreditPackage>): CreditPackage => ({
   sort_order: 0,
   sold_count: 0,
   referenced: false,
+  sells_pt: false,
   ...over,
 });
 
@@ -32,6 +33,10 @@ describe("sellablePackages", () => {
 
   it("keeps packages for every branch and for the chosen one", () => {
     expect(sellablePackages([everywhere, kemang, archived], "k").map((p) => p.id)).toEqual(["all", "kemang"]);
+  });
+
+  it("leaves PT packages to the PT package orders", () => {
+    expect(sellablePackages([everywhere, pkg({ id: "pt", sells_pt: true })], "k").map((p) => p.id)).toEqual(["all"]);
   });
 
   it("hides packages restricted to another branch", () => {

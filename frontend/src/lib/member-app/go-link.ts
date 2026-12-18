@@ -7,7 +7,7 @@ import { parsePortalLink, type PortalTab } from "@/lib/member-portal/links";
 const APP_ROUTES: Record<PortalTab, string | null> = {
   home: null,
   coins: "/member/coins",
-  topup: "/member/coins/topup",
+  topup: "/member/coins",
   history: "/member/orders",
   profile: "/member/profile",
   events: "/member/events",

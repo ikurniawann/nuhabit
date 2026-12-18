@@ -42,6 +42,8 @@ func (s *Service) PTCoaches(ctx context.Context, all bool) ([]PTCoach, error) {
 type MemberType struct {
 	PersonalType
 	CreditsAvailable int `json:"credits_available"`
+	// CoachIDs are the coaches those credits can pay a session with.
+	CoachIDs []string `json:"coach_ids"`
 }
 
 // MemberOptions is what the member app needs to request a session.
@@ -75,12 +77,24 @@ func (s *Service) Options(ctx context.Context, customerID string) (*MemberOption
 		if out.PassCoversPT, err = s.passCovers(ctx, q, customerID, s.now()); err != nil {
 			return err
 		}
+		pending, err := openSessions(ctx, q, customerID)
+		if err != nil {
+			return err
+		}
+		coachIDs := make([]string, len(coaches))
+		for i, c := range coaches {
+			coachIDs[i] = c.ID
+		}
 		for _, t := range types {
 			n, err := s.availableCredits(ctx, q, customerID, t.ID)
 			if err != nil {
 				return err
 			}
-			out.Types = append(out.Types, MemberType{PersonalType: t, CreditsAvailable: n})
+			payable, err := s.ports.Credits.PayableCoaches(ctx, q, customerID, pending, PTDemand{ClassTypeID: t.ID, Credits: t.CreditCost}, coachIDs)
+			if err != nil {
+				return err
+			}
+			out.Types = append(out.Types, MemberType{PersonalType: t, CreditsAvailable: n, CoachIDs: payable})
 		}
 		return nil
 	})

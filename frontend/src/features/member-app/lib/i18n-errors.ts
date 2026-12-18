@@ -34,8 +34,8 @@ export const ERRORS_ID: Record<string, string> = {
   "This package isn't sold at this branch.": "Paket ini tidak dijual di cabang ini.",
   "Your membership is inactive, so you can't buy credits.": "Keanggotaan tidak aktif, tidak bisa membeli kredit.",
   "This package belongs to one branch. Choose the branch.": "Paket ini khusus satu cabang. Pilih cabangnya.",
-  "Not enough ARK Coin balance.": "Saldo ARK Coin tidak cukup.",
-  "ARK Coin is switched off right now.": "ARK Coin sedang dinonaktifkan.",
+  "PT packages are ordered from Personal training and paid at the front desk.":
+    "Paket PT diajukan dari menu Personal training dan dibayar di front desk.",
   "Online payment isn't available right now.": "Pembayaran online belum tersedia.",
   "Voucher codes can't be used for class packages yet.": "Kode voucher belum bisa dipakai untuk paket kelas.",
   "This voucher code can't be used.": "Kode voucher ini tidak bisa dipakai.",
