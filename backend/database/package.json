@@ -64,7 +64,8 @@
     "db:seed:purchasing-sulu-suppliers": "node seeders/purchasing-sulu-suppliers.js",
     "db:seed:items-raw-materials-coa": "node seeders/items-raw-materials-coa-from-market-list.js",
     "audit:menu-matrix": "node scripts/audit/menu-matrix-vs-db.mjs",
-    "audit:menu-matrix:apply": "node scripts/audit/apply-menu-matrix.mjs"
+    "audit:menu-matrix:apply": "node scripts/audit/apply-menu-matrix.mjs",
+    "db:seed:investor-demo": "node seeders/investor-demo.js"
   },
   "dependencies": {
     "pg": "^8.20.0",
