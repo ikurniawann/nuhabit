@@ -202,6 +202,32 @@ active branch, and runs `database/seeders/site-demo.sql` for the public
 branches, sessions and site content. Press `Generate sekarang` on Template
 Jadwal afterwards.
 
+`-add` then fills the demo members, which needs the accounts of
+`cmd/demo-users`; without them it says so and skips this part. Load a fresh
+local database in this order:
+
+```
+go run ./cmd/migrate -apply
+go run ./cmd/demo-users
+go run ./cmd/demo-data -add
+```
+
+| Member | What it shows |
+|---|---|
+| Demo Member (`081200000999`) | 10 Visit Pack with three attended classes and two bookings; PT 10 Sesi with Demo Coach, two sessions done, one confirmed, one requested; a PT 1 Sesi order from the front desk to approve |
+| Demo Alya (`081200000011`) | PT order waiting for the trainer; Starter 5 |
+| Demo Bima (`081200000012`) | PT order from the front desk waiting for both approvals |
+| Demo Citra (`081200000013`) | PT order approved by both, ready to pay |
+| Demo Dimas (`081200000014`) | PT order paid; Pass 4 Minggu |
+| Demo Eka (`081200000015`) | PT order cancelled |
+| Demo Fajar (`081200000016`) | PT order expired |
+| Demo Gita (`081200000017`) | Paid PT package moved from Demo Coach to Maya Kusuma; Pass 8 Minggu |
+
+The demo trainers get PT hours every day, 08:00 to 12:00 and 14:00 to 20:00.
+Only Demo Coach has an account, so only Demo Coach can receive PT orders. A
+re-run reopens the demo orders that expired in the meantime. These purchases
+post no accounting journals and have no receipt number.
+
 ## Akses demo
 
 `cmd/demo-users` creates one account per seeded role for internal

@@ -62,10 +62,10 @@ var tableOrder = []string{
 }
 
 // dependents hold rows that only exist for their parent and go with it
-// (generated occurrences, branch prices, the default warehouse of a
-// branch). They are deleted before the parent and keep it only when a row
-// outside the plan references the dependent itself.
-var dependents = map[string]bool{"gym.session_template_occurrences": true, "gym.package_branch_prices": true, "configuration.warehouses": true}
+// (generated occurrences, branch prices, trainer hours, the default
+// warehouse of a branch). They are deleted before the parent and keep it
+// only when a row outside the plan references the dependent itself.
+var dependents = map[string]bool{"gym.session_template_occurrences": true, "gym.package_branch_prices": true, "gym.coach_availability": true, "configuration.warehouses": true}
 
 func lower(names []string) []string {
 	out := make([]string, len(names))
@@ -456,8 +456,8 @@ var slots = []slot{
 // Add loads the demo set: the class types, coaches, packages and weekly
 // templates the migrations seed (for the oldest active branch), then
 // database/seeders/site-demo.sql (demo branches, two weeks of sessions,
-// bookers and site content). Every step is idempotent. seedersDir holds
-// site-demo.sql.
+// bookers and site content), then the walkthrough rows of addWalkthrough.
+// Every step is idempotent. seedersDir holds site-demo.sql.
 func Add(ctx context.Context, db database.DB, seedersDir string, out io.Writer) error {
 	err := database.WithTx(ctx, db, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `INSERT INTO gym.class_types (name, description, default_duration_min, default_credit_cost, default_capacity, color, is_personal)
@@ -532,11 +532,24 @@ func Add(ctx context.Context, db database.DB, seedersDir string, out io.Writer) 
 	if _, err := db.Exec(ctx, string(sql)); err != nil {
 		return fmt.Errorf("site-demo.sql: %w", err)
 	}
+	var withMembers bool
+	err = database.WithTx(ctx, db, func(tx pgx.Tx) (err error) {
+		withMembers, err = addWalkthrough(ctx, tx)
+		return err
+	})
+	if err != nil {
+		return fmt.Errorf("walkthrough: %w", err)
+	}
 	plan, err := PlanRemoval(ctx, db)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintf(out, "Demo siap: %d baris demo di database.\n", len(plan.Remove)+len(plan.Keep))
+	if withMembers {
+		fmt.Fprintln(out, "Member demo terisi: pembelian, booking, sesi PT dan pengajuan paket PT di setiap status.")
+	} else {
+		fmt.Fprintln(out, "Member demo dilewati: jalankan cmd/demo-users, lalu ulangi -add.")
+	}
 	fmt.Fprintln(out, "Jalankan Generate sekarang di Gym > Template Jadwal untuk sesi dari template.")
 	return nil
 }

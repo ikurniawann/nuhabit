@@ -3,11 +3,12 @@ package app
 import (
 	"context"
 	"net/http"
-
-	"github.com/jackc/pgx/v5"
+	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"nuhabit/backend/internal/modules/gymcoachleave"
 	"nuhabit/backend/internal/modules/gymcoachleave/domain"
@@ -220,14 +221,14 @@ func TestCoachLeaveCoverApproveFlow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var names []string
-	for _, c := range list {
-		names = append(names, c.CoachID)
+	// The database may hold other coaches who are free and keep PT hours.
+	suggests := func(coachID string) bool {
+		return slices.ContainsFunc(list, func(c domain.Candidate) bool { return c.CoachID == coachID })
 	}
-	if strings.Contains(strings.Join(names, ","), coachC) || !strings.Contains(strings.Join(names, ","), coachB) {
+	if suggests(coachC) || !suggests(coachB) {
 		t.Fatalf("suggestions for s1 = %v", list)
 	}
-	if list, err := e.leave.Candidates(ctx, cpt.ID, nil); err != nil || len(list) != 1 || list[0].CoachID != coachB {
+	if list, err = e.leave.Candidates(ctx, cpt.ID, nil); err != nil || !suggests(coachB) || suggests(coachA) || suggests(coachC) {
 		t.Fatalf("PT suggestions = %+v, %v", list, err)
 	}
 	if _, err := e.leave.RequestSubstitute(ctx, c1.ID, coachA, coachC); err == nil {
