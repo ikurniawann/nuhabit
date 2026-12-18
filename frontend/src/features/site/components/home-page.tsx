@@ -40,7 +40,7 @@ function Photo({ src, alt, className, eager = false }: { src: string; alt: strin
 
 function Hero({ hero }: { hero: LandingContent["hero"] }) {
   return (
-    <section className="relative isolate flex h-[min(100svh,715px)] min-h-[520px] items-end justify-center overflow-hidden bg-nh-night px-4 pb-[clamp(5rem,13.5vw,12.125rem)] sm:h-[clamp(560px,49.65vw,715px)]">
+    <section className="relative isolate flex h-svh min-h-[520px] items-end justify-center overflow-hidden bg-nh-night px-4 pb-[clamp(5rem,13.5vw,12.125rem)]">
       <Photo src={hero.image_url} alt="" eager className="nh-hero-photo absolute inset-0 -z-10 h-full w-full object-[62%_center]" />
       <h1 className="nh-hero-title text-center font-display text-[clamp(2.25rem,5.2vw,3.125rem)] leading-none font-medium text-white">{hero.title}</h1>
     </section>
